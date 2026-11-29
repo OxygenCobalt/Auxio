@@ -27,6 +27,7 @@ import android.os.Build
 import android.os.TransactionTooLargeException
 import android.view.View
 import android.view.WindowInsets
+import androidx.activity.result.ActivityResultLauncher
 import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.AppCompatButton
 import androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -39,7 +40,6 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewbinding.ViewBinding
 import androidx.viewpager2.widget.ViewPager2
-import java.lang.IllegalArgumentException
 import java.lang.reflect.Field
 import org.oxycblt.auxio.R
 import org.oxycblt.musikr.MusicParent
@@ -428,3 +428,10 @@ fun Context.startIntent(intent: Intent) {
         }
     }
 }
+
+inline fun <reified T> ActivityResultLauncher<T>.safeLaunch(context: Context, param: T) =
+    try {
+        launch(param)
+    } catch (e: ActivityNotFoundException) {
+        context.showToast(R.string.err_no_app)
+    }

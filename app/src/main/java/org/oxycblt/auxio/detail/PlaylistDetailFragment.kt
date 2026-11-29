@@ -46,6 +46,7 @@ import org.oxycblt.auxio.util.collectImmediately
 import org.oxycblt.auxio.util.context
 import org.oxycblt.auxio.util.getPlural
 import org.oxycblt.auxio.util.navigateSafe
+import org.oxycblt.auxio.util.safeLaunch
 import org.oxycblt.auxio.util.showToast
 import org.oxycblt.musikr.Music
 import org.oxycblt.musikr.MusicParent
@@ -363,7 +364,7 @@ class PlaylistDetailFragment :
                     requireNotNull(getContentLauncher) {
                             "Content picker launcher was not available"
                         }
-                        .launch(M3U.MIME_TYPE)
+                        .safeLaunch(requireContext(), M3U.MIME_TYPE)
                     musicModel.playlistDecision.consume()
                     return
                 }

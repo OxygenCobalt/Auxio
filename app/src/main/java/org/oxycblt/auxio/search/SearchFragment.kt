@@ -55,6 +55,7 @@ import org.oxycblt.auxio.util.collectImmediately
 import org.oxycblt.auxio.util.context
 import org.oxycblt.auxio.util.getSystemServiceCompat
 import org.oxycblt.auxio.util.navigateSafe
+import org.oxycblt.auxio.util.safeLaunch
 import org.oxycblt.auxio.util.setFullWidthLookup
 import org.oxycblt.auxio.util.showToast
 import org.oxycblt.musikr.Album
@@ -333,7 +334,7 @@ class SearchFragment : ListFragment<Music, FragmentSearchBinding>() {
                     requireNotNull(getContentLauncher) {
                             "Content picker launcher was not available"
                         }
-                        .launch(M3U.MIME_TYPE)
+                        .safeLaunch(requireContext(), M3U.MIME_TYPE)
                     musicModel.playlistDecision.consume()
                     return
                 }
