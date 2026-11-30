@@ -108,10 +108,7 @@ private class M3UImpl(private val volumeManager: VolumeManager) : M3U() {
                     // a URL, but it'll just get mangled really badly and not match with anything,
                     // so it's okay.
                     // Some paths will have byte entires we do have to decode though.
-                    path =
-                        currentLine.replace(PATHBYTE_RE) {
-                            it.value.slice(1..<it.value.length).toInt(16).toChar().toString()
-                        }
+                    path = decodePathBytes(currentLine)
 
                     break@collectMetadata
                 }
@@ -298,7 +295,19 @@ private class M3UImpl(private val volumeManager: VolumeManager) : M3U() {
 
     private companion object {
         val WINDOWS_VOLUME_PREFIX_REGEX = Regex("^[A-Za-z]:\\\\.*")
-
-        val PATHBYTE_RE = Regex("%[0-9A-F]+")
     }
 }
+
+private val PATHBYTE_RE = Regex("(?:%[0-9A-Fa-f]{2})+")
+
+/**
+ * Decode percent-encoded bytes (such as "%20") in an M3U path. Runs of escapes are decoded together
+ * as UTF-8, so that multi-byte characters like "%C3%A9" become a single character.
+ */
+internal fun decodePathBytes(path: String): String =
+    path.replace(PATHBYTE_RE) { match ->
+        val hex = match.value
+        val bytes =
+            ByteArray(hex.length / 3) { hex.substring(it * 3 + 1, it * 3 + 3).toInt(16).toByte() }
+        String(bytes, Charsets.UTF_8)
+    }
