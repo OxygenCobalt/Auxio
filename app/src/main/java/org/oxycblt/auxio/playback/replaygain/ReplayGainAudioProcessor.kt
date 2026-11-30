@@ -20,7 +20,7 @@ package org.oxycblt.auxio.playback.replaygain
 
 import androidx.media3.common.C
 import androidx.media3.common.Format
-import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.BaseAudioProcessor
 import androidx.media3.common.util.UnstableApi
@@ -28,11 +28,9 @@ import java.nio.ByteBuffer
 import javax.inject.Inject
 import kotlin.math.pow
 import org.oxycblt.auxio.playback.PlaybackSettings
-import org.oxycblt.auxio.playback.state.PlaybackStateManager
-import org.oxycblt.auxio.playback.state.QueueChange
+import org.oxycblt.auxio.playback.service.AuxioTag
 import org.oxycblt.musikr.Album
-import org.oxycblt.musikr.MusicParent
-import org.oxycblt.musikr.Song
+import org.oxycblt.musikr.tag.ReplayGainAdjustment
 import timber.log.Timber as L
 
 /**
@@ -40,8 +38,8 @@ import timber.log.Timber as L
  * Instead of leveraging the volume attribute like other implementations, this system manipulates
  * the bitstream itself to modify the volume, which allows the use of positive ReplayGain values.
  *
- * Note: This audio processor must be attached to a respective [Player] instance as a
- * [Player.Listener] to function properly.
+ * Note: This audioprocessor requires [org.oxycblt.auxio.playback.service.ExoPlaybackStateHolder]'s
+ * automatic [AuxioTag] application to function properly.
  *
  * @author Alexander Capehart (OxygenCobalt)
  */
@@ -49,54 +47,29 @@ import timber.log.Timber as L
 class ReplayGainAudioProcessor
 @Inject
 constructor(
-    private val playbackManager: PlaybackStateManager,
     private val playbackSettings: PlaybackSettings,
-) : BaseAudioProcessor(), PlaybackStateManager.Listener, PlaybackSettings.Listener {
-    private var volume = 1f
-        set(value) {
-            field = value
-            // Processed bytes are no longer valid, flush the stream
-            flush()
-        }
+) : BaseAudioProcessor(), PlaybackSettings.Listener {
+    private var currentConfig: GainConfig? = null
+    @Volatile private var currentVolume: Float = 1f
+    private val gainLock = Any()
+    private val period = Timeline.Period()
+    private val window = Timeline.Window()
 
     fun attach() {
-        playbackManager.addListener(this)
         playbackSettings.registerListener(this)
     }
 
     /** Remove this instance from the components required for it to function correctly. */
     fun release() {
-        playbackManager.removeListener(this)
         playbackSettings.unregisterListener(this)
     }
 
     // --- OVERRIDES ---
 
-    override fun onIndexMoved(index: Int) {
-        L.d("Index moved, updating current song")
-        applyReplayGain(playbackManager.currentSong)
-    }
-
-    override fun onQueueChanged(queue: List<Song>, index: Int, change: QueueChange) {
-        // Other types of queue changes preserve the current song.
-        if (change.type == QueueChange.Type.SONG) {
-            applyReplayGain(playbackManager.currentSong)
-        }
-    }
-
-    override fun onNewPlayback(
-        parent: MusicParent?,
-        queue: List<Song>,
-        index: Int,
-        isShuffled: Boolean,
-    ) {
-        L.d("New playback started, updating playback information")
-        applyReplayGain(playbackManager.currentSong)
-    }
-
     override fun onReplayGainSettingsChanged() {
-        // ReplayGain config changed, we need to set it up again.
-        applyReplayGain(playbackManager.currentSong)
+        synchronized(gainLock) {
+            recomputeVolume()
+        }
     }
 
     // --- REPLAYGAIN PARSING ---
@@ -106,20 +79,20 @@ constructor(
      *
      * @param song The [Format] of the currently playing track, or null if nothing is playing.
      */
-    private fun applyReplayGain(song: Song?) {
-        if (song == null) {
-            L.d("Nothing playing, disabling adjustment")
-            volume = 1f
+    private fun recomputeVolume() {
+        val config = currentConfig
+        if (config?.gain == null) {
+            L.d("No gain, disabling adjustment")
+            currentVolume = 1f
             return
         }
 
-        L.d("Applying ReplayGain adjustment for $song")
+        L.d("Applying ReplayGain adjustment ${config.gain}")
 
-        val gain = song.replayGainAdjustment
         val preAmp = playbackSettings.replayGainPreAmp
 
         // ReplayGain is configurable, so determine what to do based off of the mode.
-        val resolvedAdjustment =
+        val resolvedAdjustment: Float? =
             when (playbackSettings.replayGainMode) {
                 // User wants no adjustment.
                 ReplayGainMode.OFF -> {
@@ -130,21 +103,20 @@ constructor(
                 // there is no track gain.
                 ReplayGainMode.TRACK -> {
                     L.d("Using track strategy")
-                    gain.track ?: gain.album
+                    config.gain.track ?: config.gain.album
                 }
                 // User wants album gain to be preferred. Default to track gain only if
                 // here is no album gain.
                 ReplayGainMode.ALBUM -> {
                     L.d("Using album strategy")
-                    gain.album ?: gain.track
+                    config.gain.album ?: config.gain.track
                 }
                 // User wants album gain to be used when in an album, track gain otherwise.
                 ReplayGainMode.DYNAMIC -> {
                     L.d("Using dynamic strategy")
-                    gain.album?.takeIf {
-                        playbackManager.parent is Album &&
-                            playbackManager.currentSong?.album == playbackManager.parent
-                    } ?: gain.track
+                    config.gain.album?.takeIf {
+                        config.dynamicQualified
+                    } ?: config.gain.track
                 }
             }
 
@@ -162,10 +134,35 @@ constructor(
         L.d("Applying ReplayGain adjustment ${amplifiedAdjustment}db")
 
         // Final adjustment along the volume curve.
-        volume = 10f.pow(amplifiedAdjustment / 20f)
+        currentVolume = 10f.pow(amplifiedAdjustment / 20f)
     }
 
     // --- AUDIO PROCESSOR IMPLEMENTATION ---
+
+    override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
+        synchronized(gainLock) {
+            val periodUid = streamMetadata.periodUid
+            if (streamMetadata.timeline.isEmpty || periodUid == null) {
+                currentConfig = null
+                recomputeVolume()
+                return // e.g. AudioProcessingPipeline.reset() passes StreamMetadata.DEFAULT
+            }
+            streamMetadata.timeline.getPeriodByUid(periodUid, period)
+            streamMetadata.timeline.getWindow(period.windowIndex, window)
+            val tag = window.mediaItem.localConfiguration?.tag as? AuxioTag
+            if (tag == null) {
+                currentConfig = null
+                recomputeVolume()
+                return
+            }
+            currentConfig =
+                GainConfig(
+                    gain = tag.song.replayGainAdjustment,
+                    dynamicQualified = tag.parent is Album && tag.parent == tag.song.album,
+                )
+            recomputeVolume()
+        }
+    }
 
     override fun onConfigure(
         inputAudioFormat: AudioProcessor.AudioFormat,
@@ -182,6 +179,7 @@ constructor(
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
+        val volume = currentVolume
         val pos = inputBuffer.position()
         val limit = inputBuffer.limit()
         val buffer = replaceOutputBuffer(limit - pos)
@@ -213,6 +211,14 @@ constructor(
         buffer.flip()
     }
 
+    override fun onReset() {
+        super.onReset()
+        synchronized(gainLock) {
+            currentConfig = null
+            recomputeVolume()
+        }
+    }
+
     /**
      * Always read a little-endian [Short] from the [ByteBuffer] at the given index.
      *
@@ -230,4 +236,9 @@ constructor(
         put(short.toByte())
         put(short.toInt().shr(8).toByte())
     }
+
+    private data class GainConfig(
+        val gain: ReplayGainAdjustment?,
+        val dynamicQualified: Boolean,
+    )
 }
