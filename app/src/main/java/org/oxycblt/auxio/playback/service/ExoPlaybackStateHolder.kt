@@ -603,7 +603,7 @@ class ExoPlaybackStateHolder(
         if (timeline.isEmpty) {
             return emptyList()
         }
-        val queue = mutableListOf<Int>()
+        val queue = ArrayDeque<Int>(timeline.windowCount)
 
         // Add the active queue item.
         val currentMediaItemIndex = currentMediaItemIndex
@@ -624,7 +624,7 @@ class ExoPlaybackStateHolder(
                         shuffleModeEnabled,
                     )
                 if (lastMediaItemIndex != C.INDEX_UNSET) {
-                    queue.add(lastMediaItemIndex)
+                    queue.addLast(lastMediaItemIndex)
                 }
             }
             if (firstMediaItemIndex != C.INDEX_UNSET) {
@@ -635,7 +635,7 @@ class ExoPlaybackStateHolder(
                         shuffleModeEnabled,
                     )
                 if (firstMediaItemIndex != C.INDEX_UNSET) {
-                    queue.add(0, firstMediaItemIndex)
+                    queue.addFirst(firstMediaItemIndex)
                 }
             }
         }
