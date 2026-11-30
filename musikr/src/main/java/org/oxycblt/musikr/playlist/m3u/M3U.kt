@@ -107,7 +107,12 @@ private class M3UImpl(private val volumeManager: VolumeManager) : M3U() {
                     // Something that isn't a metadata entry, assume it's a path. It could be
                     // a URL, but it'll just get mangled really badly and not match with anything,
                     // so it's okay.
-                    path = currentLine
+                    // Some paths will have byte entires we do have to decode though.
+                    path =
+                        currentLine.replace(PATHBYTE_RE) {
+                            it.value.slice(1..<it.value.length).toInt(16).toChar().toString()
+                        }
+
                     break@collectMetadata
                 }
             }
@@ -293,5 +298,7 @@ private class M3UImpl(private val volumeManager: VolumeManager) : M3U() {
 
     private companion object {
         val WINDOWS_VOLUME_PREFIX_REGEX = Regex("^[A-Za-z]:\\\\.*")
+
+        val PATHBYTE_RE = Regex("%[0-9A-F]+")
     }
 }
