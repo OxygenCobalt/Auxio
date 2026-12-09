@@ -397,6 +397,15 @@
                         app:layout_constraintTop_toBottomOf="@+id/about_licenses"
                         tools:text="Total size: 1.2 GB" />
 
+                    <TextView
+                        android:id="@+id/about_export_statistics"
+                        style="@style/Widget.Auxio.TextView.Icon.Clickable"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/lbl_export_statistics"
+                        app:drawableStartCompat="@drawable/ic_file_24"
+                        app:drawableTint="?attr/colorControlNormal" />
+
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>

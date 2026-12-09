@@ -20,25 +20,40 @@ package org.oxycblt.auxio.settings
 
 import android.content.Context
 import android.content.Intent
+import android.database.sqlite.SQLiteException
+import android.net.Uri
 import android.os.Bundle
 import android.text.format.Formatter
 import android.view.LayoutInflater
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.net.toUri
 import androidx.core.view.updatePadding
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.transition.MaterialFadeThrough
 import dagger.hilt.android.AndroidEntryPoint
+import java.io.IOException
+import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONException
 import org.oxycblt.auxio.BuildConfig
 import org.oxycblt.auxio.R
 import org.oxycblt.auxio.databinding.FragmentAboutBinding
 import org.oxycblt.auxio.music.MusicViewModel
 import org.oxycblt.auxio.playback.formatDurationMs
+import org.oxycblt.auxio.statistics.StatisticsExport
+import org.oxycblt.auxio.statistics.StatisticsRepository
 import org.oxycblt.auxio.ui.ViewBindingFragment
 import org.oxycblt.auxio.util.collectImmediately
 import org.oxycblt.auxio.util.openInBrowser
+import org.oxycblt.auxio.util.showToast
 import org.oxycblt.auxio.util.startIntent
 import org.oxycblt.auxio.util.systemBarInsetsCompat
+import timber.log.Timber as L
 
 /**
  * A [ViewBindingFragment] that displays information about the app and the current music library.
@@ -48,6 +63,10 @@ import org.oxycblt.auxio.util.systemBarInsetsCompat
 @AndroidEntryPoint
 class AboutFragment : ViewBindingFragment<FragmentAboutBinding>() {
     private val musicModel: MusicViewModel by activityViewModels()
+
+    @Inject lateinit var statisticsRepository: StatisticsRepository
+
+    private var exportStatisticsLauncher: ActivityResultLauncher<String>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,6 +96,19 @@ class AboutFragment : ViewBindingFragment<FragmentAboutBinding>() {
         }
         binding.aboutFeedbackEmail.setOnClickListener {
             requireContext().sendEmail("feedback@auxio.app")
+        }
+        exportStatisticsLauncher =
+            registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) {
+                uri ->
+                if (uri != null) {
+                    exportStatistics(uri)
+                }
+            }
+        binding.aboutExportStatistics.setOnClickListener {
+            requireNotNull(exportStatisticsLauncher) {
+                    "Statistics export launcher was not available"
+                }
+                .launch(STATISTICS_EXPORT_FILE_NAME)
         }
 
         binding.aboutSupportersBkkellyh.setOnClickListener {
@@ -121,7 +153,37 @@ class AboutFragment : ViewBindingFragment<FragmentAboutBinding>() {
         startIntent(intent)
     }
 
+    private fun exportStatistics(uri: Uri) {
+        val context = requireContext()
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    val json = StatisticsExport.toSessionLog(statisticsRepository.getSessionLogs())
+                    val output =
+                        context.contentResolver.openOutputStream(uri)
+                            ?: throw IOException("Unable to open the selected export location")
+                    output.bufferedWriter(Charsets.UTF_8).use { it.write(json) }
+                }
+                context.showToast(R.string.msg_statistics_exported)
+            } catch (error: IOException) {
+                showStatisticsExportError(error)
+            } catch (error: JSONException) {
+                showStatisticsExportError(error)
+            } catch (error: SQLiteException) {
+                showStatisticsExportError(error)
+            } catch (error: SecurityException) {
+                showStatisticsExportError(error)
+            }
+        }
+    }
+
+    private fun showStatisticsExportError(error: Exception) {
+        L.e(error, "Unable to export playback statistics")
+        context?.showToast(R.string.err_statistics_export_failed)
+    }
+
     private companion object {
+        const val STATISTICS_EXPORT_FILE_NAME = "auxio-statistics.json"
         const val LINK_SOURCE = "https://github.com/OxygenCobalt/Auxio"
         const val LINK_WIKI = "$LINK_SOURCE/wiki"
         const val LINK_LICENSES = "$LINK_WIKI/Licenses"

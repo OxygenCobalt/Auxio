@@ -90,6 +90,9 @@
     <string name="lbl_import_playlist">Import playlist</string>
     <string name="lbl_export">Export</string>
     <string name="lbl_export_playlist">Export playlist</string>
+    <string name="lbl_export_statistics">Export playback statistics</string>
+    <string name="msg_statistics_exported">Playback statistics exported</string>
+    <string name="err_statistics_export_failed">Unable to export playback statistics</string>
     <string name="lbl_rename">Rename</string>
     <string name="lbl_rename_playlist">Rename playlist</string>
     <string name="lbl_delete">Delete</string>

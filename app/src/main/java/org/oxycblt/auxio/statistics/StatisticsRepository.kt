@@ -47,6 +47,8 @@ interface StatisticsRepository {
 
     suspend fun getSessionLog(sessionId: String): LoadedStatisticsSession?
 
+    suspend fun getSessionLogs(): List<LoadedStatisticsSession>
+
     suspend fun getSessions(): List<StatisticsSessionEntity>
 
     suspend fun getActions(sessionId: String): List<StatisticsActionEntity>
@@ -103,6 +105,15 @@ constructor(private val dao: StatisticsDao) : StatisticsRepository {
     override suspend fun getSessionLog(sessionId: String): LoadedStatisticsSession? {
         val session = dao.getSession(sessionId) ?: return null
         return LoadedStatisticsSession(session, dao.getActions(sessionId))
+    }
+
+    override suspend fun getSessionLogs(): List<LoadedStatisticsSession> {
+        return dao.getSessionLogs().map { loaded ->
+            LoadedStatisticsSession(
+                session = loaded.session,
+                actions = loaded.actions.sortedBy { it.sequence },
+            )
+        }
     }
 
     override suspend fun getSessions() = dao.getSessions()

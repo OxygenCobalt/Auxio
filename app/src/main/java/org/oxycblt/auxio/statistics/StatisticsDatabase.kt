@@ -21,6 +21,7 @@ package org.oxycblt.auxio.statistics
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -28,6 +29,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import androidx.room.Relation
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 
@@ -71,6 +73,15 @@ data class StatisticsActionEntity(
     val timestamp: String,
     @ColumnInfo(name = "timestamp_unix") val timestampUnix: Long,
     val payload: String,
+)
+
+data class StatisticsSessionWithActions(
+    @Embedded val session: StatisticsSessionEntity,
+    @Relation(
+        parentColumn = "session_id",
+        entityColumn = "session_id",
+    )
+    val actions: List<StatisticsActionEntity>,
 )
 
 @Database(
@@ -148,6 +159,10 @@ interface StatisticsDao {
 
     @Query("SELECT * FROM statistics_sessions ORDER BY start_timestamp_unix DESC")
     suspend fun getSessions(): List<StatisticsSessionEntity>
+
+    @Transaction
+    @Query("SELECT * FROM statistics_sessions ORDER BY start_timestamp_unix DESC")
+    suspend fun getSessionLogs(): List<StatisticsSessionWithActions>
 
     @Query(
         "SELECT * FROM statistics_actions WHERE session_id = :sessionId ORDER BY sequence ASC",
