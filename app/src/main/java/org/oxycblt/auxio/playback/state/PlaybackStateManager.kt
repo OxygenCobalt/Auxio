@@ -233,6 +233,9 @@ interface PlaybackStateManager {
      */
     fun seekTo(positionMs: Long)
 
+    /** Notify listeners that the current song reached its natural end. */
+    fun songFinished()
+
     fun endSession()
 
     /**
@@ -314,6 +317,21 @@ interface PlaybackStateManager {
         fun onRepeatModeChanged(repeatMode: RepeatMode) {}
 
         fun onSessionEnded() {}
+
+        /** Called when a new playback command is accepted. */
+        fun onPlaybackRequested(command: PlaybackCommand) {}
+
+        /** Called when playback is explicitly resumed or paused. */
+        fun onPlayStateRequested(isPlaying: Boolean, wasPlaying: Boolean) {}
+
+        /** Called for an explicit next/previous song request. */
+        fun onNavigationRequested(isNext: Boolean) {}
+
+        /** Called when the current song is explicitly seeked. */
+        fun onSeekRequested(fromMs: Long, toMs: Long) {}
+
+        /** Called when the current song reaches its natural end. */
+        fun onSongFinished() {}
     }
 
     /**
@@ -450,6 +468,7 @@ class PlaybackStateManagerImpl @Inject constructor() : PlaybackStateManager {
     override fun play(command: PlaybackCommand) {
         val stateHolder = stateHolder ?: return
         L.d("Playing $command")
+        listeners.forEach { it.onPlaybackRequested(command) }
         // Played something, so we are initialized now
         isInitialized = true
         stateHolder.newPlayback(command)
@@ -461,6 +480,7 @@ class PlaybackStateManagerImpl @Inject constructor() : PlaybackStateManager {
     override fun next() {
         val stateHolder = stateHolder ?: return
         L.d("Going to next song")
+        listeners.forEach { it.onNavigationRequested(true) }
         stateHolder.next()
     }
 
@@ -468,6 +488,7 @@ class PlaybackStateManagerImpl @Inject constructor() : PlaybackStateManager {
     override fun prev() {
         val stateHolder = stateHolder ?: return
         L.d("Going to previous song")
+        listeners.forEach { it.onNavigationRequested(false) }
         stateHolder.prev()
     }
 
@@ -557,6 +578,10 @@ class PlaybackStateManagerImpl @Inject constructor() : PlaybackStateManager {
     override fun playing(isPlaying: Boolean) {
         val stateHolder = stateHolder ?: return
         L.d("Updating playing state to $isPlaying")
+        val wasPlaying = stateMirror.progression.isPlaying
+        if (wasPlaying != isPlaying) {
+            listeners.forEach { it.onPlayStateRequested(isPlaying, wasPlaying) }
+        }
         stateHolder.playing(isPlaying)
     }
 
@@ -571,7 +596,16 @@ class PlaybackStateManagerImpl @Inject constructor() : PlaybackStateManager {
     override fun seekTo(positionMs: Long) {
         val stateHolder = stateHolder ?: return
         L.d("Seeking to ${positionMs}ms")
+        val fromMs = stateMirror.progression.calculateElapsedPositionMs()
+        if (fromMs != positionMs) {
+            listeners.forEach { it.onSeekRequested(fromMs, positionMs) }
+        }
         stateHolder.seekTo(positionMs)
+    }
+
+    @Synchronized
+    override fun songFinished() {
+        listeners.forEach { it.onSongFinished() }
     }
 
     @Synchronized

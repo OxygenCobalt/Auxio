@@ -36,6 +36,7 @@ import org.oxycblt.auxio.playback.PlaybackSettings
 import org.oxycblt.auxio.playback.state.DeferredPlayback
 import org.oxycblt.auxio.playback.state.PlaybackStateManager
 import org.oxycblt.auxio.playback.state.Progression
+import org.oxycblt.auxio.statistics.StatisticsCollector
 import org.oxycblt.auxio.widgets.WidgetComponent
 import org.oxycblt.musikr.MusicParent
 import org.oxycblt.musikr.Song
@@ -47,6 +48,7 @@ private constructor(
     private val foregroundListener: ForegroundListener,
     private val playbackManager: PlaybackStateManager,
     private val playbackSettings: PlaybackSettings,
+    private val statisticsCollector: StatisticsCollector,
     exoHolderFactory: ExoPlaybackStateHolder.Factory,
     sessionHolderFactory: MediaSessionHolder.Factory,
     widgetComponentFactory: WidgetComponent.Factory,
@@ -57,6 +59,7 @@ private constructor(
     constructor(
         private val playbackManager: PlaybackStateManager,
         private val playbackSettings: PlaybackSettings,
+        private val statisticsCollector: StatisticsCollector,
         private val exoHolderFactory: ExoPlaybackStateHolder.Factory,
         private val sessionHolderFactory: MediaSessionHolder.Factory,
         private val widgetComponentFactory: WidgetComponent.Factory,
@@ -68,6 +71,7 @@ private constructor(
                 foregroundListener,
                 playbackManager,
                 playbackSettings,
+                statisticsCollector,
                 exoHolderFactory,
                 sessionHolderFactory,
                 widgetComponentFactory,
@@ -85,7 +89,10 @@ private constructor(
         systemReceiverFactory.create(
             context,
             widgetComponent,
-            onExitRequested = { playbackManager.endSession() },
+            onExitRequested = {
+                statisticsCollector.onQuitRequested()
+                playbackManager.endSession()
+            },
         )
 
     private fun scheduleAutoStop() {
@@ -118,6 +125,7 @@ private constructor(
         widgetComponent.attach()
         systemReceiver.attach()
         playbackManager.addListener(this)
+        playbackManager.addListener(statisticsCollector)
         updateAutoStopTimer(playbackManager.progression.isPlaying)
         return sessionHolder.token
     }
@@ -173,6 +181,7 @@ private constructor(
     fun release() {
         autoStopJob?.cancel()
         waitJob.cancel()
+        playbackManager.removeListener(statisticsCollector)
         playbackManager.removeListener(this)
         systemReceiver.release()
         widgetComponent.release()

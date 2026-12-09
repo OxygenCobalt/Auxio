@@ -491,6 +491,7 @@ class ExoPlaybackStateHolder(
         super.onPlaybackStateChanged(playbackState)
 
         if (playbackState == Player.STATE_ENDED && player.repeatMode == Player.REPEAT_MODE_OFF) {
+            playbackManager.songFinished()
             goto(0)
             player.pause()
         }
