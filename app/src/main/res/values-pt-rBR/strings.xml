@@ -122,8 +122,8 @@
     <string name="cdc_mp3">Áudio MPEG-1</string>
     <string name="cdc_mp4">Áudio MPEG-4</string>
     <string name="cdc_ogg">Áudio Ogg</string>
-    <string name="cdc_aac">Advanced Audio Coding (AAC)</string>
-    <string name="cdc_flac">Free Lossless Audio Codec (FLAC)</string>
+    <string name="cdc_aac">Codificação de áudio avançada (AAC)</string>
+    <string name="cdc_flac">Codec de áudio sem perdas gratuito (FLAC)</string>
     <string name="desc_song_handle">Mover esta música</string>
     <string name="clr_dynamic">Dinâmico</string>
     <string name="fmt_lib_total_duration">Duração total: %s</string>
@@ -171,10 +171,10 @@
     <string name="lng_widget">Visualize e controle a reprodução de música</string>
     <string name="set_bar_action">Ação personalizada na barra de reprodução</string>
     <string name="set_action_mode_repeat">Modo de repetição</string>
-    <string name="lbl_eps">EPs</string>
+    <string name="lbl_eps">EP</string>
     <string name="lbl_ep">EP</string>
-    <string name="lbl_singles">Singles</string>
-    <string name="lbl_single">Single</string>
+    <string name="lbl_singles">Single</string>
+    <string name="lbl_single">Singles</string>
     <string name="lbl_compilations">Compilações</string>
     <string name="lbl_compilation">Compilação</string>
     <string name="lbl_single_remix">Single remix</string>
@@ -182,9 +182,9 @@
     <string name="lbl_track">Faixa</string>
     <string name="set_play_in_list_with">Ao reproduzir da biblioteca</string>
     <string name="set_play_in_parent_with">Ao reproduzir a partir dos detalhes do item</string>
-    <string name="lbl_mixtapes">Mixtapes</string>
-    <string name="lbl_mixtape">Mixtape</string>
-    <string name="lbl_remix_group">Remixes</string>
+    <string name="lbl_mixtapes">Mixtape</string>
+    <string name="lbl_mixtape">Mixtapes</string>
+    <string name="lbl_remix_group">Remix</string>
     <string name="lbl_equalizer">Equalizador</string>
     <string name="lbl_live_group">Ao vivo</string>
     <string name="desc_exit">Parar reprodução</string>
@@ -238,7 +238,7 @@
     <string name="lbl_sort_dsc">Decrescente</string>
     <string name="set_intelligent_sorting">Classificação inteligente</string>
     <string name="set_intelligent_sorting_desc">Classificar corretamente nomes que começam com números ou palavras como \"The\" (funciona melhor com músicas em inglês)</string>
-    <string name="lbl_playlists">Playlists</string>
+    <string name="lbl_playlists">Listas de reprodução</string>
     <string name="fmt_def_playlist">Playlist %d</string>
     <string name="lbl_playlist">Playlist</string>
     <string name="lng_playlist_created">Playlist criada</string>
@@ -266,7 +266,7 @@
     <string name="lng_playlist_exported">Playlist exportada</string>
     <string name="err_import_failed">Não foi possível importar uma playlist deste arquivo</string>
     <string name="err_export_failed">Não foi possível exportar a playlist para este arquivo</string>
-    <string name="lbl_demos">Demos</string>
+    <string name="lbl_demos">Demo</string>
     <string name="lbl_author">Autor</string>
     <string name="lbl_donate">Doar</string>
     <string name="lbl_supporters">Apoiadores</string>
@@ -304,7 +304,7 @@
     <string name="lbl_email">Envie um e-mail</string>
     <string name="lbl_github">Crie uma issue no GitHub</string>
     <string name="cnt_mp4">MPEG-4 contendo %s</string>
-    <string name="cdc_alac">Apple Lossless Audio Codec (ALAC)</string>
+    <string name="cdc_alac">Codec de áudio sem perdas da Apple (ALAC)</string>
     <string name="cdc_unknown">Desconhecido</string>
     <string name="def_album">Álbum desconhecido</string>
     <string name="lbl_feedback">Enviar feedback</string>
@@ -351,7 +351,7 @@
     <string name="set_task_exit_desc">Interromper a reprodução quando removido dos recentes, mesmo se estiver reproduzindo</string>
     <string name="fmt_lib_total_size">Tamanho total: %s</string>
     <string name="set_saf_multithread">Exploração de arquivos multithread</string>
-    <string name="set_saf_multithread_desc">Mais rápido, mas apresenta falhas em alguns dispositivos</string>
+    <string name="set_saf_multithread_desc">Pode ser mais rápido, mas pode se comportar pior com alguns dispositivos ou pastas de aplicativos de terceiros</string>
     <string name="err_share_failed">Não foi possível compartilhar isto</string>
     <string name="err_share_too_large">Arquivo muito grande para compartilhar</string>
 </resources>
