@@ -226,6 +226,7 @@ class ExoPlaybackStateHolder(
 
     override fun playing(playing: Boolean) {
         player.playWhenReady = playing
+        deferSave()
     }
 
     override fun seekTo(positionMs: Long) {
