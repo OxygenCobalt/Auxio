@@ -87,7 +87,7 @@ class ExoPlaybackStateHolder(
     private val saveScope = CoroutineScope(Dispatchers.IO + saveJob)
     private val restoreScope = CoroutineScope(Dispatchers.IO + saveJob)
     private var currentSaveJob: Job? = null
-    private var openAudioEffectSession = false
+    private var openAudioEffectSessionId = C.AUDIO_SESSION_ID_UNSET
 
     var sessionOngoing = false
         private set
@@ -467,23 +467,41 @@ class ExoPlaybackStateHolder(
 
     override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
         super.onPlayWhenReadyChanged(playWhenReady, reason)
-
         if (player.playWhenReady) {
-            // Mark that we have started playing so that the notification can now be posted.
-            L.d("Player has started playing")
             sessionOngoing = true
-            if (!openAudioEffectSession) {
-                // Convention to start an audioeffect session on play/pause rather than
-                // start/stop
-                L.d("Opening audio effect session")
-                broadcastAudioEffectAction(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION)
-                openAudioEffectSession = true
+        }
+        manageAudioSession()
+    }
+
+    override fun onAudioSessionIdChanged(audioSessionId: Int) {
+        super.onAudioSessionIdChanged(audioSessionId)
+        manageAudioSession()
+    }
+
+    private fun manageAudioSession() {
+        if (openAudioEffectSessionId == player.audioSessionId) {
+            return
+        }
+        if (player.playWhenReady) {
+            if (openAudioEffectSessionId != C.AUDIO_SESSION_ID_UNSET) {
+                broadcastAudioEffectAction(
+                    AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION,
+                    openAudioEffectSessionId,
+                )
             }
-        } else if (openAudioEffectSession) {
-            // Make sure to close the audio session when we stop playback.
-            L.d("Closing audio effect session")
-            broadcastAudioEffectAction(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION)
-            openAudioEffectSession = false
+            broadcastAudioEffectAction(
+                AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION,
+                player.audioSessionId,
+            )
+            openAudioEffectSessionId = player.audioSessionId
+        } else {
+            if (openAudioEffectSessionId != C.AUDIO_SESSION_ID_UNSET) {
+                broadcastAudioEffectAction(
+                    AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION,
+                    openAudioEffectSessionId,
+                )
+                openAudioEffectSessionId = C.AUDIO_SESSION_ID_UNSET
+            }
         }
     }
 
@@ -531,7 +549,7 @@ class ExoPlaybackStateHolder(
         playbackManager.next()
     }
 
-    private fun broadcastAudioEffectAction(event: String) {
+    private fun broadcastAudioEffectAction(event: String, audioSessionId: Int) {
         L.d("Broadcasting AudioEffect event: $event")
         context.sendBroadcast(
             Intent(event)
