@@ -71,7 +71,6 @@ class BetterShuffleOrder(private val shuffled: IntArray) : ShuffleOrder {
         }
 
         // TODO: Fix this scuffed hacky logic
-        // TODO: Play next ordering needs to persist in unshuffle
 
         val newShuffled = IntArray(shuffled.size + insertionCount)
         val pivot: Int =
@@ -102,6 +101,67 @@ class BetterShuffleOrder(private val shuffled: IntArray) : ShuffleOrder {
             }
         }
         return BetterShuffleOrder(newShuffled)
+    }
+
+    override fun cloneAndMove(
+        indexFrom: Int,
+        indexToExclusive: Int,
+        newIndexFrom: Int
+    ): ShuffleOrder {
+        val newShuffled = IntArray(shuffled.size)
+        // move in shuffle-space
+        // then repoint in mediaitem-space
+        if (indexFrom < newIndexFrom) {
+            // Move forward
+            for (i in shuffled.indices) {
+                newShuffled[remapForwardMove(i, indexFrom, indexToExclusive, newIndexFrom)] =
+                    remapForwardMove(shuffled[i], indexFrom, indexToExclusive, newIndexFrom)
+            }
+        } else {
+            // Move forward
+            for (i in shuffled.indices) {
+                newShuffled[remapBackwardMove(i, indexFrom, indexToExclusive, newIndexFrom)] =
+                    remapBackwardMove(shuffled[i], indexFrom, indexToExclusive, newIndexFrom)
+            }
+        }
+        return BetterShuffleOrder(newShuffled)
+    }
+
+    private fun remapForwardMove(i: Int, indexFrom: Int, indexToExclusive: Int, newIndexFrom: Int): Int {
+        val moveSize = indexToExclusive - indexFrom
+        val newIndexToExclusive = newIndexFrom + moveSize
+        return if (i < indexFrom) {
+            // before from range, nothing to do
+            i
+        } else if (i in indexFrom..<indexToExclusive) {
+            // inside from range
+            newIndexFrom + (i - indexFrom)
+        } else if (i in indexToExclusive..<newIndexToExclusive) {
+            // after from range, before to range
+            i - moveSize
+        } else {
+            // after to range
+            i
+        }
+    }
+
+    private fun remapBackwardMove(i: Int, indexFrom: Int, indexToExclusive: Int, newIndexFrom: Int): Int {
+        val moveSize = indexToExclusive - indexFrom
+        val newIndexToExclusive = newIndexFrom + moveSize
+        return if (i < newIndexFrom) {
+            // before to range, nothing to do
+            i
+        } else if (i in newIndexFrom..<indexFrom) {
+            // inside to range
+            // after from range, before to range
+            i + moveSize
+        } else if (i in indexFrom..<indexToExclusive) {
+            // inside to range
+            newIndexFrom + (i - indexFrom)
+        } else {
+            // after to range
+            i
+        }
     }
 
     override fun cloneAndRemove(indexFrom: Int, indexToExclusive: Int): ShuffleOrder {
