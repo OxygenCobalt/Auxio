@@ -62,15 +62,24 @@ class SystemModule {
         // Ordering is derived from the DefaultExtractorsFactory's optimized ordering:
         // https://docs.google.com/document/d/1w2mKaWMxfz2Ei8-LdxqbPs1VLe_oudB-eryXXw9OvQQ.
         arrayOf(
-            FlacExtractor(),
+            FlacExtractor(FlacExtractor.FLAG_DISABLE_ARTWORK_METADATA),
             WavExtractor(),
-            FragmentedMp4Extractor(DefaultSubtitleParserFactory.UNSUPPORTED),
-            Mp4Extractor(DefaultSubtitleParserFactory.UNSUPPORTED),
-            OggExtractor(),
+            FragmentedMp4Extractor(
+                DefaultSubtitleParserFactory.UNSUPPORTED,
+                FragmentedMp4Extractor.FLAG_DISABLE_ARTWORK_METADATA,
+            ),
+            Mp4Extractor(
+                DefaultSubtitleParserFactory.UNSUPPORTED,
+                Mp4Extractor.FLAG_DISABLE_ARTWORK_METADATA,
+            ),
+            OggExtractor(OggExtractor.FLAG_DISABLE_ARTWORK_METADATA),
             MatroskaExtractor(DefaultSubtitleParserFactory.UNSUPPORTED),
             // Enable constant bitrate seeking so that certain MP3s/AACs are seekable
             AdtsExtractor(AdtsExtractor.FLAG_ENABLE_CONSTANT_BITRATE_SEEKING),
-            Mp3Extractor(Mp3Extractor.FLAG_ENABLE_CONSTANT_BITRATE_SEEKING),
+            Mp3Extractor(
+                Mp3Extractor.FLAG_ENABLE_CONSTANT_BITRATE_SEEKING or
+                    Mp3Extractor.FLAG_DISABLE_ARTWORK_METADATA,
+            ),
         )
     }
 }
