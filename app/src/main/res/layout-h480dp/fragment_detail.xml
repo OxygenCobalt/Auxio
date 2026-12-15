@@ -107,7 +107,7 @@
                         android:id="@+id/detail_play_button"
                         style="@style/Widget.Auxio.Button.Secondary"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:text="@string/lbl_play"
                         app:icon="@drawable/ic_play_24"
@@ -117,7 +117,7 @@
                         android:id="@+id/detail_shuffle_button"
                         style="@style/Widget.Auxio.Button.Primary"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:text="@string/lbl_shuffle"
                         app:icon="@drawable/ic_shuffle_off_24"  />
