@@ -71,6 +71,11 @@ private constructor(
     private val imageSettings: ImageSettings,
     private val mediaSessionInterface: MediaSessionInterface,
 ) : PlaybackStateManager.Listener, ImageSettings.Listener {
+    // Avoid constantly rebinding the queue window on every index move by tracking the range we
+    // just uploaded and rebinding if we're close to it's edges
+    //
+    // Suggested by Gemini Neon
+    private var curQueueRange: IntRange? = null
 
     class Factory
     @Inject
@@ -129,6 +134,11 @@ private constructor(
 
     override fun onIndexMoved(index: Int) {
         updateMediaMetadata(playbackManager.currentSong, playbackManager.parent)
+        val range = curQueueRange
+        val danger = QUEUE_WINDOW / 4
+        if (range == null || (index - range.first < danger && range.first > 0) || (range.last - index < danger && range.last < playbackManager.queue.lastIndex)) {
+            updateQueue(playbackManager.queue)
+        }
         invalidateSessionState()
     }
 
@@ -309,15 +319,21 @@ private constructor(
      * @param queue The current queue to upload.
      */
     private fun updateQueue(queue: List<Song>) {
-        val queueItems = queue.mapIndexed { i, song ->
+        val idx = playbackManager.index
+        val before = (QUEUE_WINDOW / 2).coerceAtMost(idx)
+        val after = (QUEUE_WINDOW - before).coerceAtMost(queue.lastIndex - idx)
+        val range = (idx - before..idx + after).also { curQueueRange = it }
+        val window = queue.slice(range)
+        val queueItems = window.mapIndexed { i, song ->
+            val pos = idx - before + i
             val description =
                 song.toMediaDescription(
                     context,
-                    { putInt(MediaSessionInterface.KEY_QUEUE_POS, i) },
+                    { putInt(MediaSessionInterface.KEY_QUEUE_POS, pos) },
                 )
             // Store the item index so we can then use the analogous index in the
             // playback state.
-            MediaSessionCompat.QueueItem(description, i.toLong())
+            MediaSessionCompat.QueueItem(description, pos.toLong())
         }
         L.d("Uploading ${queueItems.size} songs to MediaSession queue")
         mediaSession.setQueue(queueItems)
@@ -332,8 +348,10 @@ private constructor(
             playbackManager.progression
                 .intoPlaybackState(PlaybackStateCompat.Builder())
                 .setActions(MediaSessionInterface.ACTIONS)
-                // Active queue ID corresponds to the indices we populated prior, use them here.
-                .setActiveQueueItemId(playbackManager.index.toLong())
+
+        curQueueRange?.let {
+            state.setActiveQueueItemId(playbackManager.index.toLong() - it.first)
+        }
 
         // Android 13+ relies on custom actions in the notification.
 
@@ -378,8 +396,11 @@ private constructor(
         }
     }
 
-    companion object {
-        private val emptyMetadata = MediaMetadataCompat.Builder().build()
+    private companion object {
+        val emptyMetadata: MediaMetadataCompat = MediaMetadataCompat.Builder().build()
+
+        /** Clamp queue to 256 songs back and forth to avoid memory exhaustion */
+        const val QUEUE_WINDOW = 128
     }
 }
 
