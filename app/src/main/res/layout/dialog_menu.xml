@@ -15,12 +15,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+        <ImageView
             android:id="@+id/menu_handle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            style="@style/Widget.Auxio.BottomSheet.Handle"
+            android:contentDescription="@string/desc_drag_handle" />
 
         <org.oxycblt.auxio.image.CoverView
             android:id="@+id/menu_cover"

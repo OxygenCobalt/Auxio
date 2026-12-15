@@ -381,6 +381,8 @@
     <string name="desc_playlist_image">Playlist image for %s</string>
     <string name="desc_selection_image">Selection image</string>
 
+    <string name="desc_drag_handle">Drag handle</string>
+
 
     <!-- Default Namespace | Placeholder values -->
     <eat-comment />

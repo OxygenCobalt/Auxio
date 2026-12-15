@@ -10,11 +10,13 @@
     from flipping out and not allowing the RecyclerView to scroll fully.
     -->
 
-    <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+    <ImageView
         android:id="@+id/menu_handle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="parent"
+        style="@style/Widget.Auxio.BottomSheet.Handle"
+        android:contentDescription="@string/desc_drag_handle"
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
