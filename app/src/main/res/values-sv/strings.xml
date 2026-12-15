@@ -350,4 +350,5 @@
     <string name="set_saf_multithread_desc">Kan gå snabbare men kan fungera sämre med vissa enheter eller mappar från tredjepartsappar</string>
     <string name="err_share_too_large">Det här är för stort för att delas</string>
     <string name="err_share_failed">Det går inte att dela detta</string>
+    <string name="desc_drag_handle">Draghandtag</string>
 </resources>
