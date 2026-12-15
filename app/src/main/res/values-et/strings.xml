@@ -350,4 +350,5 @@
     <string name="set_saf_multithread_desc">Võib toimida kiiremini, aga võib mõnes seadmes või kolmanda osapoole rakenduse kaustas toimida kehvemini</string>
     <string name="err_share_too_large">See on jagamiseks liiga mahukas</string>
     <string name="err_share_failed">Seda pole võimalik jagada</string>
+    <string name="desc_drag_handle">Käepide lohistamiseks</string>
 </resources>
