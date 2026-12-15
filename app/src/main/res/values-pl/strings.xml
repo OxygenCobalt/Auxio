@@ -358,4 +358,5 @@
     <string name="set_saf_multithread_desc">Może działać szybciej, ale na niektórych urządzeniach lub w przypadku katalogów aplikacji innych producentów może działać gorzej</string>
     <string name="err_share_too_large">Ten plik jest zbyt duży, aby go udostępnić</string>
     <string name="err_share_failed">Nie można tego udostępnić</string>
+    <string name="desc_drag_handle">Uchwyt do przeciągania</string>
 </resources>
