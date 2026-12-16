@@ -346,4 +346,5 @@
     <string name="set_saf_multithread_desc">可能更快，但对某些设备或第三方应用文件夹可能表现得更糟</string>
     <string name="err_share_too_large">过大无法分享</string>
     <string name="err_share_failed">无法分享这个</string>
+    <string name="desc_drag_handle">拖动处理</string>
 </resources>
