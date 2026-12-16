@@ -350,4 +350,5 @@
     <string name="set_saf_multithread_desc">Kann schneller sein, funktioniert auf manchen Geräten oder mit Ordnern von Drittanbietern nicht</string>
     <string name="err_share_too_large">Zu groß zum Teilen</string>
     <string name="err_share_failed">Konnte nicht geteilt werden</string>
+    <string name="desc_drag_handle">Ziehpunkt</string>
 </resources>
