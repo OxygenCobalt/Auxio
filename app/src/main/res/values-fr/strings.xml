@@ -354,4 +354,5 @@
     <string name="set_saf_multithread_desc">Cette méthode peut être plus rapide, mais son fonctionnement risque d\'être moins optimal avec certains appareils ou certains dossiers d\'applications tierces.</string>
     <string name="err_share_too_large">Ce fichier est trop volumineux pour être partagé</string>
     <string name="err_share_failed">Impossible de partager ceci</string>
+    <string name="desc_drag_handle">Poignée de déplacement</string>
 </resources>
