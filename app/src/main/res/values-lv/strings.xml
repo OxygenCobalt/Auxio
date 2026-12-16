@@ -1,3 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="desc_drag_handle">Vilkšanas turis</string>
+    <string name="def_album">Nezināms albums</string>
+    <string name="def_artist">Nezināms mākslinieks</string>
+    <string name="def_genre">Nezināms žanrs</string>
+    <string name="def_date">Nav datuma</string>
+    <string name="def_disc">Nav diska</string>
+    <string name="def_track">Nav celiņa</string>
+    <string name="def_song_count">Nav dziesmu</string>
+    <string name="def_album_count">Nav albumu</string>
+    <string name="def_playback">Mūzika netiek atskaņota</string>
+    <string name="cdc_mp3">MPEG-1 skaņa</string>
+    <string name="cdc_mp4">MPEG-4 skaņa</string>
+</resources>
