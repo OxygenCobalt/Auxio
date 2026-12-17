@@ -94,6 +94,8 @@
     <string name="lbl_rename_playlist">Rename playlist</string>
     <string name="lbl_delete">Delete</string>
     <string name="lbl_confirm_delete_playlist">Delete playlist?</string>
+    <string name="lbl_delete_device">Delete from device</string>
+    <string name="lbl_confirm_delete_songs">Delete from device?</string>
     <string name="lbl_edit">Edit</string>
 
     <!-- Search for music -->
@@ -471,6 +473,12 @@
 
     <string name="fmt_indexing">Loading your music library… (%1$d/%2$d)</string>
     <string name="fmt_deletion_info">Delete %s? This cannot be undone.</string>
+    <!-- %1$s is a song name, %2$s is a file size -->
+    <string name="fmt_delete_song_info">Permanently delete \"%1$s\" (%2$s) from your device? This cannot be undone.</string>
+    <!-- %1$s is a song count (e.g "12 songs"), %2$s is a file size -->
+    <string name="fmt_delete_songs_info">Permanently delete %1$s (%2$s) from your device? This cannot be undone.</string>
+    <string name="fmt_two_sentences" translatable="false">%1$s. %2$s.</string>
+    <string name="err_delete_permission">Storage permission is required to delete songs</string>
 
     <string name="fmt_lib_song_count">Songs loaded: %d</string>
     <string name="fmt_lib_album_count">Albums loaded: %d</string>
@@ -479,6 +487,15 @@
     <!-- As in the total duration of all songs in the music library -->
     <string name="fmt_lib_total_duration">Total duration: %s</string>
     <string name="fmt_lib_total_size">Total size: %s</string>
+
+    <plurals name="fmt_songs_deleted">
+        <item quantity="one">Deleted %d song</item>
+        <item quantity="other">Deleted %d songs</item>
+    </plurals>
+    <plurals name="fmt_songs_delete_failed">
+        <item quantity="one">%d song could not be deleted</item>
+        <item quantity="other">%d songs could not be deleted</item>
+    </plurals>
 
     <plurals name="fmt_song_count">
         <item quantity="one">%d song</item>
