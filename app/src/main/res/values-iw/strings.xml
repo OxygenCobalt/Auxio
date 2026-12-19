@@ -297,8 +297,8 @@
     <string name="cnt_mp4">MPEG-4 המכיל %s</string>
     <string name="cdc_unknown">לא ידוע</string>
     <string name="def_album">אלבום לא ידוע</string>
-    <string name="lbl_replaygain_track">תיקון רצועות ReplayGain</string>
-    <string name="lbl_replaygain_album">תיקון אלבומים ReplayGain</string>
+    <string name="lbl_replaygain_track">כוונון שירים ReplayGain</string>
+    <string name="lbl_replaygain_album">כוונון אלבומים ReplayGain</string>
     <string name="lbl_author">יוצר</string>
     <string name="lng_supporters_promo">תרמו לפרויקט כדי להוסיף את שמכם כאן!</string>
     <string name="lng_tasker_start">מפעיל Auxio במצב שנשמר קודם לכן. אם אין מצב שמור זמין, כל השירים יתערבבו. השמעה תתחיל מידית.\n\nאזהרה: היזהר בשליטה בשירות זה, אם תסגרו אותו ואחר כך תנסו להשתמש בו שוב, ייתכן שתקרסו את האפליקציה.</string>
@@ -317,4 +317,6 @@
     <string name="set_with_hidden_desc">כלול קובצי אודיו מוסתרים (לדוגמה .cache)</string>
     <string name="set_cover_mode_as_is">כפי שהוא</string>
     <string name="set_cover_mode_save_space">חיסכון מקום</string>
+    <string name="lng_play_next">שיר ינוגן כהבא בתור</string>
+    <string name="lng_file_picker">טען מוזיקה מהתיקיות שאתה בוחר. איטי יותר, אבל אמין יותר. מחייב שמנהל הקבצים ברירת המחדל יהיה מותקן.</string>
 </resources>
