@@ -350,4 +350,5 @@
     <string name="set_saf_multithread_desc">Може да е по-бързо, но може да се държи по-зле с някои устройства или папки на приложения на трети страни</string>
     <string name="err_share_too_large">Това е твърде голямо за споделяне</string>
     <string name="err_share_failed">Не може да се сподели това</string>
+    <string name="desc_drag_handle">Дръжка за плъзгане</string>
 </resources>
