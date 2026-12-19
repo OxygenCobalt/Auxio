@@ -358,4 +358,5 @@
     <string name="set_saf_multithread_desc">Může být rychlejší, ale může se chovat hůře na některých zařízeních nebo se složkami aplikací třetích stran</string>
     <string name="err_share_too_large">Toto je příliš velké na sdílení</string>
     <string name="err_share_failed">Toto nelze sdílet</string>
+    <string name="desc_drag_handle">Posuvník</string>
 </resources>
