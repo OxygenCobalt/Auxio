@@ -26,7 +26,7 @@ import androidx.core.view.isInvisible
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.R as MR
 import com.google.android.material.shape.MaterialShapeDrawable
-import org.oxycblt.auxio.databinding.ItemEditableSongBinding
+import org.oxycblt.auxio.databinding.ItemQueueSongBinding
 import org.oxycblt.auxio.list.EditClickListListener
 import org.oxycblt.auxio.list.adapter.FlexibleListAdapter
 import org.oxycblt.auxio.list.adapter.PlayingIndicatorAdapter
@@ -79,43 +79,42 @@ class QueueAdapter(private val listener: EditClickListListener<Song>) :
      *
      * @param index The position of the currently playing item in the queue.
      * @param isPlaying Whether playback is ongoing or paused.
+     * @param incremental Whether this update is incremental (list structure didn't change).
      */
     fun setPosition(index: Int, isPlaying: Boolean, incremental: Boolean) {
         L.d("Updating index")
         val lastIndex = currentIndex
         currentIndex = index
-
-        // Have to update not only the currently playing item, but also all items marked
-        // as playing.
-        if (currentIndex < lastIndex) {
-            L.d("Moved backwards, must update items above last index")
-            val since = if (incremental) currentIndex else 0
-            notifyItemRangeChanged(
-                since,
-                lastIndex - since + 1,
-                PAYLOAD_UPDATE_POSITION,
-            )
-        } else if (currentIndex > lastIndex) {
-            L.d("Moved forwards, update items after index")
-            val since = if (incremental) lastIndex else 0
-            notifyItemRangeChanged(
-                since,
-                currentIndex - since + 1,
-                PAYLOAD_UPDATE_POSITION,
-            )
-        } else if (!incremental) {
-            notifyItemRangeChanged(
-                0,
-                currentIndex + 1,
-                PAYLOAD_UPDATE_POSITION,
-            )
-        }
-
         val lastIsPlaying = this.isPlaying
         this.isPlaying = isPlaying
-        if (this.isPlaying != lastIsPlaying) {
-            L.d("Changed play state")
-            notifyItemChanged(currentIndex, PAYLOAD_UPDATE_POSITION)
+
+        // Perfetto trace evidence: when list structure changes (incremental == false), update()
+        // already dispatches a structural layout pass, which binds viewholders with updated
+        // currentIndex
+        // and isPlaying. Dispatching secondary notifyItemRangeChanged calls on non-incremental
+        // updates
+        // creates duplicate layout passes in the exact same frame.
+        if (incremental) {
+            if (currentIndex < lastIndex) {
+                L.d("Moved backwards, must update items above last index")
+                val since = currentIndex
+                notifyItemRangeChanged(
+                    since,
+                    lastIndex - since + 1,
+                    PAYLOAD_UPDATE_POSITION,
+                )
+            } else if (currentIndex > lastIndex) {
+                L.d("Moved forwards, update items after index")
+                val since = lastIndex
+                notifyItemRangeChanged(
+                    since,
+                    currentIndex - since + 1,
+                    PAYLOAD_UPDATE_POSITION,
+                )
+            } else if (this.isPlaying != lastIsPlaying) {
+                L.d("Changed play state")
+                notifyItemChanged(currentIndex, PAYLOAD_UPDATE_POSITION)
+            }
         }
     }
 
@@ -130,7 +129,7 @@ class QueueAdapter(private val listener: EditClickListListener<Song>) :
  *
  * @author Alexander Capehart (OxygenCobalt)
  */
-class QueueSongViewHolder private constructor(private val binding: ItemEditableSongBinding) :
+class QueueSongViewHolder private constructor(private val binding: ItemQueueSongBinding) :
     PlayingIndicatorAdapter.ViewHolder(binding.root), MaterialDragCallback.ViewHolder {
     override val enabled = true
     override val root = binding.root
@@ -194,7 +193,7 @@ class QueueSongViewHolder private constructor(private val binding: ItemEditableS
          */
         fun from(parent: ViewGroup) =
             QueueSongViewHolder(
-                ItemEditableSongBinding.inflate(parent.context.inflater, parent, false),
+                ItemQueueSongBinding.inflate(parent.context.inflater, parent, false),
             )
 
         /** A comparator that can be used with DiffUtil. */

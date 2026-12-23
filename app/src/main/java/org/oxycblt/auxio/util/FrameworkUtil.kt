@@ -128,15 +128,21 @@ fun GridLayoutManager.setFullWidthLookup(isItemFullWidth: (Int) -> Boolean) {
         }
 }
 
+private val M_BACKGROUND_TINT_HELPER_FIELD: Field? by lazy {
+    runCatching {
+        AppCompatButton::class.java.getDeclaredField("mBackgroundTintHelper").apply {
+            isAccessible = true
+        }
+    }
+        .getOrNull()
+}
+
 /**
  * Fix the double ripple that appears in MaterialButton instances due to an issue with AppCompat 1.5
  * or higher.
  */
 fun AppCompatButton.fixDoubleRipple() {
-    AppCompatButton::class.java.getDeclaredField("mBackgroundTintHelper").apply {
-        isAccessible = true
-        set(this@fixDoubleRipple, null)
-    }
+    M_BACKGROUND_TINT_HELPER_FIELD?.set(this, null)
 }
 
 private val VP_RECYCLER_FIELD: Field by lazyReflectedField(ViewPager2::class, "mRecyclerView")

@@ -20,16 +20,19 @@ package org.oxycblt.auxio.playback.queue
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.ViewTreeObserver
 import androidx.core.view.isInvisible
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.SimpleItemAnimator
 import dagger.hilt.android.AndroidEntryPoint
 import kotlin.math.min
 import org.oxycblt.auxio.databinding.FragmentQueueBinding
 import org.oxycblt.auxio.list.EditClickListListener
+import org.oxycblt.auxio.list.adapter.UpdateInstructions
 import org.oxycblt.auxio.playback.PlaybackViewModel
 import org.oxycblt.auxio.ui.ViewBindingFragment
 import org.oxycblt.auxio.util.collectImmediately
@@ -48,6 +51,53 @@ class QueueFragment : ViewBindingFragment<FragmentQueueBinding>(), EditClickList
     private val queueAdapter = QueueAdapter(this)
     private var touchHelper: ItemTouchHelper? = null
 
+    private data class DeferredQueueUpdate(
+        val queue: List<Song>,
+        val index: Int,
+        val isPlaying: Boolean,
+    )
+
+    private var deferredQueueUpdate: DeferredQueueUpdate? = null
+
+    private val preDrawListener = ViewTreeObserver.OnPreDrawListener {
+        checkDeferredQueueUpdate()
+        true
+    }
+
+    /**
+     * Check if the queue Fragment UI is currently visible to the user. Perfetto trace evidence: 28
+     * RV OnBindView calls (42-55ms) were executed on hidden frames during rapid shuffle/playback
+     * taps when the queue sheet was collapsed.
+     */
+    private fun isQueueVisible(): Boolean {
+        val binding = binding ?: return false
+        val root = binding.root
+        // MainFragment hides the queue by setting alpha/INVISIBLE on the queue's
+        // FragmentContainerView, not on this fragment's root view, so check the whole
+        // ancestor chain with isShown instead of only this view's own visibility.
+        return root.isShown && root.alpha > 0f
+    }
+
+    private fun checkDeferredQueueUpdate() {
+        val deferred = deferredQueueUpdate ?: return
+        if (!isQueueVisible()) {
+            return
+        }
+        L.d("Queue became visible, applying deferred queue update")
+        deferredQueueUpdate = null
+        // Instructions accumulated while hidden are relative to the adapter state that was
+        // intentionally never updated. Only the latest one is still available, and replaying it
+        // against the stale list could desynchronize RecyclerView (wrong removals/moves).
+        // Discard them and re-synchronize from the latest authoritative state instead.
+        queueModel.queueInstructions.consume()
+        applyQueueUpdate(
+            deferred.queue,
+            deferred.index,
+            deferred.isPlaying,
+            UpdateInstructions.Replace(0),
+        )
+    }
+
     override fun onCreateBinding(inflater: LayoutInflater) = FragmentQueueBinding.inflate(inflater)
 
     override fun onBindingCreated(binding: FragmentQueueBinding, savedInstanceState: Bundle?) {
@@ -56,6 +106,10 @@ class QueueFragment : ViewBindingFragment<FragmentQueueBinding>(), EditClickList
         // --- UI SETUP ---
         binding.queueRecycler.apply {
             adapter = queueAdapter
+            // Prevent DefaultItemAnimator from creating duplicate ViewHolders for crossfade
+            // animations on full-list replacements, and keep enough recycled views buffered.
+            (itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
+            recycledViewPool.setMaxRecycledViews(0, 20)
             touchHelper =
                 ItemTouchHelper(QueueDragCallback(queueModel)).also {
                     it.attachToRecyclerView(this)
@@ -75,6 +129,8 @@ class QueueFragment : ViewBindingFragment<FragmentQueueBinding>(), EditClickList
             )
         }
 
+        binding.root.viewTreeObserver.addOnPreDrawListener(preDrawListener)
+
         // --- VIEWMODEL SETUP ----
         collectImmediately(
             queueModel.queue,
@@ -86,6 +142,8 @@ class QueueFragment : ViewBindingFragment<FragmentQueueBinding>(), EditClickList
 
     override fun onDestroyBinding(binding: FragmentQueueBinding) {
         super.onDestroyBinding(binding)
+        binding.root.viewTreeObserver.removeOnPreDrawListener(preDrawListener)
+        deferredQueueUpdate = null
         touchHelper = null
         binding.queueRecycler.adapter = null
         // Avoid possible race conditions that could cause a bad instruction to be consumed
@@ -109,9 +167,36 @@ class QueueFragment : ViewBindingFragment<FragmentQueueBinding>(), EditClickList
     }
 
     private fun updateQueue(queue: List<Song>, index: Int, isPlaying: Boolean) {
-        val binding = requireBinding()
+        // Defer RecyclerView updates while the queue sheet is hidden (alpha == 0 or INVISIBLE).
+        // Perfetto trace evidence: each shuffle toggle with the queue hidden still ran 16-17
+        // RV OnBindView calls and 107-152ms of RV OnLayout on the main thread, even though the
+        // queue RecyclerView was never drawn.
+        if (!isQueueVisible()) {
+            L.d("Queue is hidden, deferring RecyclerView update until visible")
+            deferredQueueUpdate = DeferredQueueUpdate(queue, index, isPlaying)
+            return
+        }
 
+        val wasDeferred = deferredQueueUpdate != null
+        deferredQueueUpdate = null
         val instructions = queueModel.queueInstructions.consume()
+        // If a deferred update was still pending, intermediate instructions may have been
+        // overwritten; fall back to a full replacement so the adapter cannot end up out of sync.
+        applyQueueUpdate(
+            queue,
+            index,
+            isPlaying,
+            if (wasDeferred) UpdateInstructions.Replace(0) else instructions,
+        )
+    }
+
+    private fun applyQueueUpdate(
+        queue: List<Song>,
+        index: Int,
+        isPlaying: Boolean,
+        instructions: UpdateInstructions?,
+    ) {
+        val binding = requireBinding()
         queueAdapter.update(queue, instructions)
         queueAdapter.setPosition(index, isPlaying, instructions == null)
 

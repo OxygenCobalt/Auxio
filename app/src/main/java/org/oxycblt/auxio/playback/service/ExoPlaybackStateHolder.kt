@@ -88,6 +88,9 @@ class ExoPlaybackStateHolder(
     private val restoreScope = CoroutineScope(Dispatchers.IO + saveJob)
     private var currentSaveJob: Job? = null
     private var openAudioEffectSessionId = C.AUDIO_SESSION_ID_UNSET
+    // Cache current heap to prevent repeatedly scanning ExoPlayer's timeline window and tags
+    // on the main thread during resolveQueue calls (prevents main thread timeline queries).
+    private var currentHeap: List<Song> = emptyList()
 
     var sessionOngoing = false
         private set
@@ -140,14 +143,14 @@ class ExoPlaybackStateHolder(
             // No library, cannot do anything.
             return RawQueue(emptyList(), emptyList(), 0)
         }
-        val heap = (0 until player.mediaItemCount).map { player.getMediaItemAt(it) }
         val shuffledMapping =
             if (player.shuffleModeEnabled) {
-                player.unscrambleQueueIndices()
+                (player.shuffleOrder as? BetterShuffleOrder)?.shuffledMapping
+                    ?: player.unscrambleQueueIndices()
             } else {
                 emptyList()
             }
-        return RawQueue(heap.mapNotNull { it.song }, shuffledMapping, player.currentMediaItemIndex)
+        return RawQueue(currentHeap, shuffledMapping, player.currentMediaItemIndex)
     }
 
     override fun handleDeferred(action: DeferredPlayback): Boolean {
@@ -249,6 +252,7 @@ class ExoPlaybackStateHolder(
 
     override fun newPlayback(command: PlaybackCommand) {
         parent = command.parent
+        currentHeap = command.queue
         player.shuffleModeEnabled = command.shuffled
         player.setMediaItems(command.queue.map { it.buildMediaItem(command.parent) })
         val startIndex =
@@ -345,23 +349,34 @@ class ExoPlaybackStateHolder(
                 )
             }
 
-        if (nextIndex == C.INDEX_UNSET) {
+        val mutableHeap = currentHeap.toMutableList()
+        if (nextIndex == C.INDEX_UNSET || nextIndex >= mutableHeap.size) {
             player.addMediaItems(songs.map { it.buildMediaItem(parent) })
+            mutableHeap.addAll(songs)
         } else {
             player.addMediaItems(nextIndex, songs.map { it.buildMediaItem(parent) })
+            mutableHeap.addAll(nextIndex, songs)
         }
+        currentHeap = mutableHeap
         playbackManager.ack(this, ack)
         deferSave()
     }
 
     override fun addToQueue(songs: List<Song>, ack: StateAck.AddToQueue) {
         player.addMediaItems(songs.map { it.buildMediaItem(parent) })
+        currentHeap = currentHeap + songs
         playbackManager.ack(this, ack)
         deferSave()
     }
 
     override fun move(from: Int, to: Int, ack: StateAck.Move) {
         player.moveMediaItem(from, to)
+        val mutableHeap = currentHeap.toMutableList()
+        if (from in mutableHeap.indices && to in mutableHeap.indices) {
+            val item = mutableHeap.removeAt(from)
+            mutableHeap.add(to, item)
+            currentHeap = mutableHeap
+        }
         playbackManager.ack(this, ack)
         deferSave()
     }
@@ -375,6 +390,11 @@ class ExoPlaybackStateHolder(
         val trueIndex = indices[at]
         val songWillChange = player.currentMediaItemIndex == trueIndex
         player.removeMediaItem(trueIndex)
+        val mutableHeap = currentHeap.toMutableList()
+        if (trueIndex in mutableHeap.indices) {
+            mutableHeap.removeAt(trueIndex)
+            currentHeap = mutableHeap
+        }
         if (songWillChange && !playbackSettings.rememberPause) {
             player.play()
         }
@@ -396,6 +416,7 @@ class ExoPlaybackStateHolder(
             sendNewPlaybackEvent = true
         }
         if (rawQueue != resolveQueue()) {
+            currentHeap = rawQueue.heap
             player.setMediaItems(rawQueue.heap.map { it.buildMediaItem(parent) })
             if (rawQueue.isShuffled) {
                 player.shuffleModeEnabled = true
@@ -441,6 +462,7 @@ class ExoPlaybackStateHolder(
     }
 
     override fun reset(ack: StateAck.NewPlayback) {
+        currentHeap = emptyList()
         player.setMediaItems(listOf())
         playbackManager.ack(this, ack)
         deferSave()
