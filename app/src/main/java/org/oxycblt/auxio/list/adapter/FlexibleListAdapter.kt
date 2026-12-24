@@ -112,7 +112,7 @@ sealed interface UpdateInstructions {
  * @author Alexander Capehart (OxygenCobalt)
  */
 private class FlexibleListDiffer<T>(
-    adapter: RecyclerView.Adapter<*>,
+    private val adapter: RecyclerView.Adapter<*>,
     diffCallback: DiffUtil.ItemCallback<T>,
 ) {
     private val updateCallback = AdapterListUpdateCallback(adapter)
@@ -137,11 +137,33 @@ private class FlexibleListDiffer<T>(
         val runGeneration = ++maxScheduledGeneration
         when (instructions) {
             is UpdateInstructions.Replace -> {
-                updateCallback.onRemoved(instructions.from, currentList.size - instructions.from)
+                val oldSize = currentList.size
+                val newSize = newList.size
                 currentList = newList
-                if (newList.lastIndex >= instructions.from) {
-                    // Need to re-insert the new data.
-                    updateCallback.onInserted(instructions.from, newList.size - instructions.from)
+                val from = instructions.from
+                if (from == 0) {
+                    // Perfetto trace evidence: notifyItemRangeChanged(0, N, null) forces
+                    // RecyclerView
+                    // to allocate animation tracking and scrap invalidations for all N items (638ms
+                    // OnLayout spike).
+                    // Calling notifyDataSetChanged when replacing from index 0 invalidates
+                    // structure and limits
+                    // binding/layout strictly to the visible viewport (~10 items).
+                    adapter.notifyDataSetChanged()
+                } else {
+                    val oldCount = (oldSize - from).coerceAtLeast(0)
+                    val newCount = (newSize - from).coerceAtLeast(0)
+                    val overlap = minOf(oldCount, newCount)
+                    if (overlap > 0) {
+                        // Update overlapping items in place so RecyclerView keeps ViewHolders
+                        // instead of discarding past RecycledViewPool's default 5-item cap.
+                        updateCallback.onChanged(from, overlap, null)
+                    }
+                    if (newCount > oldCount) {
+                        updateCallback.onInserted(from + oldCount, newCount - oldCount)
+                    } else if (oldCount > newCount) {
+                        updateCallback.onRemoved(from + newCount, oldCount - newCount)
+                    }
                 }
                 callback?.invoke()
             }

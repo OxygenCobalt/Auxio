@@ -136,7 +136,11 @@ private constructor(
         updateMediaMetadata(playbackManager.currentSong, playbackManager.parent)
         val range = curQueueRange
         val danger = QUEUE_WINDOW / 4
-        if (range == null || (index - range.first < danger && range.first > 0) || (range.last - index < danger && range.last < playbackManager.queue.lastIndex)) {
+        if (
+            range == null ||
+                (index - range.first < danger && range.first > 0) ||
+                (range.last - index < danger && range.last < playbackManager.queue.lastIndex)
+        ) {
             updateQueue(playbackManager.queue)
         }
         invalidateSessionState()
@@ -157,7 +161,6 @@ private constructor(
 
     override fun onQueueReordered(queue: List<Song>, index: Int, isShuffled: Boolean) {
         updateQueue(queue)
-        invalidateSessionState()
         mediaSession.setShuffleMode(
             if (isShuffled) {
                 PlaybackStateCompat.SHUFFLE_MODE_ALL
@@ -165,6 +168,8 @@ private constructor(
                 PlaybackStateCompat.SHUFFLE_MODE_NONE
             },
         )
+        // Note: invalidateNotificationActions() below already calls invalidateSessionState().
+        // Omitting duplicate invalidateSessionState() prevents redundant Binder IPC transactions.
         invalidateNotificationActions()
     }
 
@@ -313,17 +318,40 @@ private constructor(
         )
     }
 
+    private var lastUploadedQueueWindow: List<Song>? = null
+
     /**
      * Upload a new queue to the [MediaSessionCompat].
      *
      * @param queue The current queue to upload.
      */
-    private fun updateQueue(queue: List<Song>) {
+    private fun updateQueue(queue: List<Song>, force: Boolean = false) {
         val idx = playbackManager.index
+        if (idx !in queue.indices) {
+            if (lastUploadedQueueWindow != null) {
+                lastUploadedQueueWindow = null
+                curQueueRange = null
+                mediaSession.setQueue(emptyList())
+            }
+            return
+        }
         val before = (QUEUE_WINDOW / 2).coerceAtMost(idx)
         val after = (QUEUE_WINDOW - before).coerceAtMost(queue.lastIndex - idx)
-        val range = (idx - before..idx + after).also { curQueueRange = it }
+        val range = (idx - before..idx + after)
         val window = queue.slice(range)
+
+        // Perfetto trace evidence: MediaSessionRecord.pushQueueUpdate() in system_server causes
+        // binder thread contention
+        // and transfers ~48KB payloads over IPC. Skip setQueue when the window and range have not
+        // changed.
+        if (!force && range == curQueueRange && window == lastUploadedQueueWindow) {
+            L.d("Queue window unchanged, skipping redundant MediaSession.setQueue IPC")
+            return
+        }
+
+        curQueueRange = range
+        lastUploadedQueueWindow = window
+
         val queueItems = window.mapIndexed { i, song ->
             val pos = idx - before + i
             val description =
