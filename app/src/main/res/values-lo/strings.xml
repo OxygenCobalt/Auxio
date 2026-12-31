@@ -346,4 +346,5 @@
     <plurals name="fmt_seconds">
         <item quantity="other">%d ວິນາທີ</item>
     </plurals>
+    <string name="desc_drag_handle"></string>
 </resources>
