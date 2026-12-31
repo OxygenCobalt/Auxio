@@ -354,4 +354,5 @@
     <string name="err_share_failed">Incapaz de compartir esto</string>
     <string name="set_task_exit">Salir siempre al cerrar</string>
     <string name="set_task_exit_desc">Detiene la reproducción cuando se elimina de los recientes, incluso si reproduce</string>
+    <string name="desc_drag_handle"></string>
 </resources>
