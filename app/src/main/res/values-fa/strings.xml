@@ -346,4 +346,6 @@
     <string name="err_share_too_large">این فایل برای ارسال خیلی بزرگ است</string>
     <string name="err_share_failed">ارسال فایل ناموفق بود</string>
     <string name="fmt_lib_total_size">مجموع اندازه: %s</string>
+    <plurals name="fmt_seconds">
+        </plurals>
 </resources>
