@@ -350,4 +350,5 @@
     <string name="set_saf_multithread_desc">Voi olla nopeampi, mutta saattaa käyttäytyä huonommin joillakin laitteilla tai muitten sovellusten kansioissa</string>
     <string name="err_share_too_large">Liian suuri jaettavaksi</string>
     <string name="err_share_failed">Tätä ei voi jakaa</string>
+    <string name="desc_drag_handle"></string>
 </resources>
