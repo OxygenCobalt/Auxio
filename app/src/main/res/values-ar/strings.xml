@@ -364,4 +364,7 @@
     <string name="lng_system_database">حمِّل الصوتية التي يكتشفها نظام أندرويد تلقائيًا. أسرع، لكنه أقل موثوقية. لا يدعم الميزات المعتمدة على نظام الملفات مثل cover.jpg.</string>
     <string name="lng_include_folders">سيتم تجاهل الصوتية الموجودة خارج المجلدات المحدّدة.</string>
     <string name="lng_exclude_folders">سيتم تجاهل الصوتية الموجودة داخل المجلدات المحدّدة.</string>
+    <string name="set_saf_multithread"></string>
+    <string name="set_saf_multithread_desc"></string>
+    <string name="desc_drag_handle"></string>
 </resources>
