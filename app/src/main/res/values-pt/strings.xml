@@ -347,8 +347,6 @@
     <string name="fmt_lib_total_size">Tamanho total: %s</string>
     <plurals name="fmt_seconds">
         <item quantity="one">%d segundos</item>
-        <item quantity="many"/>
-        <item quantity="other"/>
     </plurals>
     <string name="set_saf_multithread">Exploração de ficheiros multithread</string>
     <string name="set_saf_multithread_desc">Mais rápido, mas tem falhas em alguns dispositivos</string>
