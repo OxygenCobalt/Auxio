@@ -351,4 +351,6 @@
     <string name="err_share_too_large">See on jagamiseks liiga mahukas</string>
     <string name="err_share_failed">Seda pole võimalik jagada</string>
     <string name="desc_drag_handle">Käepide lohistamiseks</string>
+    <string name="set_prefer_fs_covers">Eelista albumite kaanepilte failisüsteemist</string>
+    <string name="set_prefer_fs_covers_desc">Siltidesse lõimitud kaanepiltide (nt. cover.jpg, folder.jpg) asemel eelista albumite kaanepilte failisüsteemist</string>
 </resources>
