@@ -349,7 +349,7 @@
     </plurals>
     <string name="set_task_exit">Uvijek zatvori aplikaciju pri zatvaranju</string>
     <string name="set_task_exit_desc">Zaustavi reprodukciju kada se ukloni iz popisa nedavnih, čak i ako se reproducira</string>
-    <string name="set_saf_multithread_desc">Brže, ali ne uspijeva na nekim uređajima</string>
+    <string name="set_saf_multithread_desc">Može biti brže, ali može funkcionirati lošije s nekim uređajima ili mapama aplikacija trećih strana</string>
     <string name="err_share_too_large">Ovo je preveliko za dijeljenje</string>
     <string name="err_share_failed">Ovo nije moguće dijeliti</string>
     <string name="fmt_lib_total_size">Ukupna veličina: %s</string>
