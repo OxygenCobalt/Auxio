@@ -134,7 +134,9 @@ fun Song.toMediaDescription(context: Context, vararg sugar: Sugar): MediaDescrip
         .setTitle(name.resolve(context))
         .setSubtitle(artists.resolveNames(context))
         .setDescription(album.name.resolve(context))
-        .setIconUri(cover?.let { Uri.withAppendedPath(CoverProvider.CONTENT_URI, it.id) })
+        .setIconUri(cover?.let {
+            CoverProvider.CONTENT_URI.buildUpon().appendPath(it.id).build()
+        })
         .setMediaUri(uri)
         .setExtras(extras)
         .build()
@@ -156,7 +158,7 @@ fun Album.toMediaItem(context: Context, vararg sugar: Sugar): MediaItem {
             .setDescription(counts)
             .setIconUri(
                 covers.covers.firstOrNull()?.let {
-                    Uri.withAppendedPath(CoverProvider.CONTENT_URI, it.id)
+                    CoverProvider.CONTENT_URI.buildUpon().appendPath(it.id).build()
                 },
             )
             .setExtras(extras)
@@ -189,7 +191,7 @@ fun Artist.toMediaItem(context: Context, vararg sugar: Sugar): MediaItem {
             .setDescription(genres.resolveNames(context))
             .setIconUri(
                 covers.covers.firstOrNull()?.let {
-                    Uri.withAppendedPath(CoverProvider.CONTENT_URI, it.id)
+                    CoverProvider.CONTENT_URI.buildUpon().appendPath(it.id).build()
                 },
             )
             .setExtras(extras)
@@ -213,7 +215,7 @@ fun Genre.toMediaItem(context: Context, vararg sugar: Sugar): MediaItem {
             .setSubtitle(counts)
             .setIconUri(
                 covers.covers.firstOrNull()?.let {
-                    Uri.withAppendedPath(CoverProvider.CONTENT_URI, it.id)
+                    CoverProvider.CONTENT_URI.buildUpon().appendPath(it.id).build()
                 },
             )
             .setExtras(extras)
@@ -238,7 +240,7 @@ fun Playlist.toMediaItem(context: Context, vararg sugar: Sugar): MediaItem {
             .setDescription(durationMs.formatDurationDs(true))
             .setIconUri(
                 covers.covers.firstOrNull()?.let {
-                    Uri.withAppendedPath(CoverProvider.CONTENT_URI, it.id)
+                    CoverProvider.CONTENT_URI.buildUpon().appendPath(it.id).build()
                 },
             )
             .setExtras(extras)
