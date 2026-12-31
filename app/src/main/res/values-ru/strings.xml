@@ -358,5 +358,4 @@
     <string name="set_saf_multithread_desc">Может работать быстрее, но способно вести себя хуже с некоторыми устройствами или папками сторонних приложений</string>
     <string name="err_share_too_large">Размер превышает допустимый для отправки</string>
     <string name="err_share_failed">Не удалось отправить</string>
-    <string name="desc_drag_handle"></string>
 </resources>

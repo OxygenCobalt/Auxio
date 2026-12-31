@@ -354,5 +354,4 @@
         <item quantity="many">%d segons</item>
         <item quantity="other">%d segons</item>
     </plurals>
-    <string name="desc_drag_handle"></string>
 </resources>

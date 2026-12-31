@@ -350,5 +350,4 @@
         <item quantity="one">%d நொடி</item>
         <item quantity="other">%d வினாடிகள்</item>
     </plurals>
-    <string name="desc_drag_handle"></string>
 </resources>

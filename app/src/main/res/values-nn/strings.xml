@@ -350,5 +350,4 @@
     <string name="set_saf_multithread_desc">Snøggare, men mislukkast på somme einingar</string>
     <string name="err_share_too_large">Dette er for stort å dela</string>
     <string name="err_share_failed">Kan ikkje dela dette</string>
-    <string name="desc_drag_handle"></string>
 </resources>

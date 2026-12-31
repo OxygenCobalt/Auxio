@@ -355,5 +355,4 @@
     <string name="set_saf_multithread_desc">Può essere più veloce, ma potrebbe essere peggio con alcuni dispositivi o cartelle di app terze</string>
     <string name="err_share_too_large">Questo elemento è troppo grande per essere condiviso</string>
     <string name="err_share_failed">Impossibile condividere questo elemento</string>
-    <string name="desc_drag_handle"></string>
 </resources>

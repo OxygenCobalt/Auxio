@@ -350,5 +350,4 @@
         <item quantity="one">%d sekondë</item>
         <item quantity="other">%d sekonda</item>
     </plurals>
-    <string name="desc_drag_handle"></string>
 </resources>

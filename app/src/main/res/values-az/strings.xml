@@ -350,5 +350,4 @@
     <string name="err_share_failed">Bunu paylaşmaq mümkün deyil</string>
     <string name="set_task_exit">Bağlandıqda həmişə çıxış et</string>
     <string name="set_task_exit_desc">Mahnı son siyahıdan çıxarıldıqda səsləndirməni dayandır</string>
-    <string name="desc_drag_handle"></string>
 </resources>

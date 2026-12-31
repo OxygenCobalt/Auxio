@@ -346,11 +346,4 @@
         <item quantity="other">%d detik</item>
     </plurals>
     <string name="fmt_lib_total_size">Total ukuran: %s</string>
-    <string name="set_saf_multithread"></string>
-    <string name="set_task_exit_desc"></string>
-    <string name="err_share_too_large"></string>
-    <string name="err_share_failed"></string>
-    <string name="set_task_exit"></string>
-    <string name="set_saf_multithread_desc"></string>
-    <string name="desc_drag_handle"></string>
 </resources>

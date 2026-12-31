@@ -361,5 +361,4 @@
         <item quantity="many">%d segundos</item>
         <item quantity="other">%d segundos</item>
     </plurals>
-    <string name="desc_drag_handle"></string>
 </resources>
