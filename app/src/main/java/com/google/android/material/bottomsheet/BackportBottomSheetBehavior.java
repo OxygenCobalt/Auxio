@@ -1449,6 +1449,10 @@ public class BackportBottomSheetBehavior<V extends View> extends CoordinatorLayo
       callbacks.get(i).onStateChanged(bottomSheet, state);
     }
     updateAccessibilityActions();
+
+    // Auxio hack: Since we abuse onPreDraw to do all of our BottomSheet updates we need to
+    // force invalidate on a state change so we can reconfigure our sheets accordingly.
+    bottomSheet.invalidate();
   }
 
   private void updateDrawableForTargetState(@State int state, boolean animate) {
