@@ -19,12 +19,17 @@
 package org.oxycblt.auxio
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewTreeObserver
 import android.view.WindowInsets
+import android.widget.Toast
 import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
@@ -53,6 +58,10 @@ import org.oxycblt.auxio.list.ListViewModel
 import org.oxycblt.auxio.music.IndexingState
 import org.oxycblt.auxio.music.MusicType
 import org.oxycblt.auxio.music.MusicViewModel
+import org.oxycblt.auxio.music.delete.DeleteAction
+import org.oxycblt.auxio.music.delete.DeleteResult
+import org.oxycblt.auxio.music.delete.DeleteSongsDialog
+import org.oxycblt.auxio.music.delete.DeleteViewModel
 import org.oxycblt.auxio.playback.OpenPanel
 import org.oxycblt.auxio.playback.PlaybackBottomSheetBehavior
 import org.oxycblt.auxio.playback.PlaybackViewModel
@@ -66,6 +75,7 @@ import org.oxycblt.auxio.util.context
 import org.oxycblt.auxio.util.coordinatorLayoutBehavior
 import org.oxycblt.auxio.util.getAttrColorCompat
 import org.oxycblt.auxio.util.getDimen
+import org.oxycblt.auxio.util.getPlural
 import org.oxycblt.auxio.util.lazyReflectedMethod
 import org.oxycblt.auxio.util.navigateSafe
 import org.oxycblt.auxio.util.unlikelyToBeNull
@@ -88,6 +98,9 @@ class MainFragment :
     private val homeModel: HomeViewModel by activityViewModels()
     private val listModel: ListViewModel by activityViewModels()
     private val playbackModel: PlaybackViewModel by activityViewModels()
+    private val deleteModel: DeleteViewModel by activityViewModels()
+    private lateinit var deleteRequestLauncher: ActivityResultLauncher<IntentSenderRequest>
+    private lateinit var deletePermissionLauncher: ActivityResultLauncher<String>
     private var sheetBackCallback: SheetBackPressedCallback? = null
     private var detailBackCallback: DetailBackPressedCallback? = null
     private var selectionBackCallback: SelectionBackPressedCallback? = null
@@ -105,6 +118,16 @@ class MainFragment :
         super.onCreate(savedInstanceState)
         enterTransition = MaterialFadeThrough()
         exitTransition = MaterialFadeThrough()
+
+        // Deletion can be started from any screen, so the system prompts are serviced here.
+        deleteRequestLauncher =
+            registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+                deleteModel.onSystemRequestResult(it.resultCode == Activity.RESULT_OK)
+            }
+        deletePermissionLauncher =
+            registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+                deleteModel.onPermissionResult(it)
+            }
     }
 
     override fun onCreateBinding(inflater: LayoutInflater) = FragmentMainBinding.inflate(inflater)
@@ -222,6 +245,15 @@ class MainFragment :
         collectImmediately(listModel.selected, selectionBackCallback::invalidateEnabled)
         collectImmediately(playbackModel.song, ::updateSong)
         collectImmediately(playbackModel.openPanel.flow, ::handlePanel)
+        collectImmediately(deleteModel.confirming, ::updateDeleteConfirmation)
+        collect(deleteModel.action.flow, ::handleDeleteAction)
+        collect(deleteModel.result.flow, ::handleDeleteResult)
+        collect(deleteModel.selectionDone.flow) {
+            if (it != null) {
+                deleteModel.selectionDone.consume()
+                listModel.dropSelection()
+            }
+        }
     }
 
     override fun onStart() {
@@ -410,6 +442,62 @@ class MainFragment :
         // Adapted from Material Files: https://github.com/zhanghai/MaterialFiles
         requireBinding().homeNewPlaylistFab.close()
         return true
+    }
+
+    private fun updateDeleteConfirmation(songs: List<Song>?) {
+        val existing = childFragmentManager.findFragmentByTag(DeleteSongsDialog.TAG)
+        if (songs != null && existing == null) {
+            L.d("Showing delete confirmation for ${songs.size} songs")
+            DeleteSongsDialog().show(childFragmentManager, DeleteSongsDialog.TAG)
+        } else if (songs == null && existing is DeleteSongsDialog) {
+            existing.dismissAllowingStateLoss()
+        }
+    }
+
+    private fun handleDeleteAction(action: DeleteAction?) {
+        if (action == null) return
+        deleteModel.action.consume()
+        try {
+            when (action) {
+                is DeleteAction.SystemRequest ->
+                    deleteRequestLauncher.launch(
+                        IntentSenderRequest.Builder(action.intentSender).build(),
+                    )
+                is DeleteAction.RequestPermission ->
+                    deletePermissionLauncher.launch(action.permission)
+            }
+        } catch (e: Exception) {
+            L.e("Unable to launch delete action: $e")
+            when (action) {
+                is DeleteAction.SystemRequest -> deleteModel.onSystemRequestResult(false)
+                is DeleteAction.RequestPermission -> deleteModel.onPermissionResult(false)
+            }
+        }
+    }
+
+    private fun handleDeleteResult(result: DeleteResult?) {
+        if (result == null) return
+        deleteModel.result.consume()
+        val context = requireContext()
+        val message =
+            when (result) {
+                is DeleteResult.PermissionDenied ->
+                    context.getString(R.string.err_delete_permission)
+                is DeleteResult.Done ->
+                    when {
+                        result.failed == 0 ->
+                            context.getPlural(R.plurals.fmt_songs_deleted, result.deleted)
+                        result.deleted == 0 ->
+                            context.getPlural(R.plurals.fmt_songs_delete_failed, result.failed)
+                        else ->
+                            context.getString(
+                                R.string.fmt_two_sentences,
+                                context.getPlural(R.plurals.fmt_songs_deleted, result.deleted),
+                                context.getPlural(R.plurals.fmt_songs_delete_failed, result.failed),
+                            )
+                    }
+            }
+        Toast.makeText(context.applicationContext, message, Toast.LENGTH_LONG).show()
     }
 
     private fun onExploreNavigate() {

@@ -28,6 +28,7 @@ import org.oxycblt.auxio.databinding.DialogMenuBinding
 import org.oxycblt.auxio.detail.DetailViewModel
 import org.oxycblt.auxio.list.ListViewModel
 import org.oxycblt.auxio.music.MusicViewModel
+import org.oxycblt.auxio.music.delete.DeleteViewModel
 import org.oxycblt.auxio.music.resolve
 import org.oxycblt.auxio.music.resolveNames
 import org.oxycblt.auxio.playback.PlaybackViewModel
@@ -50,6 +51,7 @@ class SongMenuDialogFragment : MenuDialogFragment<Menu.ForSong>() {
     override val menuModel: MenuViewModel by activityViewModels()
     override val listModel: ListViewModel by activityViewModels()
     private val detailModel: DetailViewModel by activityViewModels()
+    private val deleteModel: DeleteViewModel by activityViewModels()
     private val musicModel: MusicViewModel by activityViewModels()
     private val playbackModel: PlaybackViewModel by activityViewModels()
     private val args: SongMenuDialogFragmentArgs by navArgs()
@@ -85,6 +87,7 @@ class SongMenuDialogFragment : MenuDialogFragment<Menu.ForSong>() {
             R.id.action_album_details -> detailModel.showAlbum(menu.song.album)
             R.id.action_share -> requireContext().share(menu.song)
             R.id.action_detail -> detailModel.showSong(menu.song)
+            R.id.action_delete_device -> deleteModel.delete(listOf(menu.song))
             else -> error("Unexpected menu item selected $item")
         }
     }
@@ -100,6 +103,7 @@ class AlbumMenuDialogFragment : MenuDialogFragment<Menu.ForAlbum>() {
     override val menuModel: MenuViewModel by viewModels()
     override val listModel: ListViewModel by activityViewModels()
     private val detailModel: DetailViewModel by activityViewModels()
+    private val deleteModel: DeleteViewModel by activityViewModels()
     private val musicModel: MusicViewModel by activityViewModels()
     private val playbackModel: PlaybackViewModel by activityViewModels()
     private val args: AlbumMenuDialogFragmentArgs by navArgs()
@@ -134,6 +138,7 @@ class AlbumMenuDialogFragment : MenuDialogFragment<Menu.ForAlbum>() {
             R.id.action_artist_details -> detailModel.showArtist(menu.album)
             R.id.action_playlist_add -> musicModel.addToPlaylist(menu.album)
             R.id.action_share -> requireContext().share(menu.album)
+            R.id.action_delete_device -> deleteModel.delete(menu.album.songs)
             else -> error("Unexpected menu item selected $item")
         }
     }
@@ -149,6 +154,7 @@ class ArtistMenuDialogFragment : MenuDialogFragment<Menu.ForArtist>() {
     override val menuModel: MenuViewModel by viewModels()
     override val listModel: ListViewModel by activityViewModels()
     private val detailModel: DetailViewModel by activityViewModels()
+    private val deleteModel: DeleteViewModel by activityViewModels()
     private val musicModel: MusicViewModel by activityViewModels()
     private val playbackModel: PlaybackViewModel by activityViewModels()
     private val args: ArtistMenuDialogFragmentArgs by navArgs()
@@ -167,6 +173,7 @@ class ArtistMenuDialogFragment : MenuDialogFragment<Menu.ForArtist>() {
                 R.id.action_queue_add,
                 R.id.action_playlist_add,
                 R.id.action_share,
+                R.id.action_delete_device,
             )
         } else {
             setOf()
@@ -208,6 +215,7 @@ class ArtistMenuDialogFragment : MenuDialogFragment<Menu.ForArtist>() {
             }
             R.id.action_playlist_add -> musicModel.addToPlaylist(menu.artist)
             R.id.action_share -> requireContext().share(menu.artist)
+            R.id.action_delete_device -> deleteModel.delete(menu.artist.songs)
             else -> error("Unexpected menu item $item")
         }
     }
@@ -223,6 +231,7 @@ class GenreMenuDialogFragment : MenuDialogFragment<Menu.ForGenre>() {
     override val menuModel: MenuViewModel by viewModels()
     override val listModel: ListViewModel by activityViewModels()
     private val detailModel: DetailViewModel by activityViewModels()
+    private val deleteModel: DeleteViewModel by activityViewModels()
     private val musicModel: MusicViewModel by activityViewModels()
     private val playbackModel: PlaybackViewModel by activityViewModels()
     private val args: GenreMenuDialogFragmentArgs by navArgs()
@@ -260,6 +269,7 @@ class GenreMenuDialogFragment : MenuDialogFragment<Menu.ForGenre>() {
             }
             R.id.action_playlist_add -> musicModel.addToPlaylist(menu.genre)
             R.id.action_share -> requireContext().share(menu.genre)
+            R.id.action_delete_device -> deleteModel.delete(menu.genre.songs)
             else -> error("Unexpected menu item $item")
         }
     }
@@ -344,6 +354,7 @@ class PlaylistMenuDialogFragment : MenuDialogFragment<Menu.ForPlaylist>() {
 class SelectionMenuDialogFragment : MenuDialogFragment<Menu.ForSelection>() {
     override val menuModel: MenuViewModel by activityViewModels()
     override val listModel: ListViewModel by activityViewModels()
+    private val deleteModel: DeleteViewModel by activityViewModels()
     private val musicModel: MusicViewModel by activityViewModels()
     private val playbackModel: PlaybackViewModel by activityViewModels()
     private val args: SelectionMenuDialogFragmentArgs by navArgs()
@@ -367,6 +378,11 @@ class SelectionMenuDialogFragment : MenuDialogFragment<Menu.ForSelection>() {
     }
 
     override fun onClick(item: MenuItem, menu: Menu.ForSelection) {
+        if (item.itemId == R.id.action_delete_device) {
+            // Keep the selection until the deletion actually happens, so cancelling keeps it.
+            deleteModel.delete(menu.songs, fromSelection = true)
+            return
+        }
         listModel.dropSelection()
         when (item.itemId) {
             R.id.action_play -> playbackModel.play(menu.songs)

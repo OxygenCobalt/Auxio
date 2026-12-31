@@ -12,6 +12,11 @@
         android:title="@string/lbl_playlist_add"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/action_selection_delete"
+        android:icon="@drawable/ic_delete_24"
+        android:title="@string/lbl_delete_device"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/placeholder"
         android:title=""
         app:showAsAction="never" />

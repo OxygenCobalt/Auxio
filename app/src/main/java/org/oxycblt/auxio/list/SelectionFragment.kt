@@ -21,9 +21,11 @@ package org.oxycblt.auxio.list
 import android.os.Bundle
 import android.view.MenuItem
 import androidx.appcompat.widget.Toolbar
+import androidx.fragment.app.activityViewModels
 import androidx.viewbinding.ViewBinding
 import org.oxycblt.auxio.R
 import org.oxycblt.auxio.music.MusicViewModel
+import org.oxycblt.auxio.music.delete.DeleteViewModel
 import org.oxycblt.auxio.playback.PlaybackViewModel
 import org.oxycblt.auxio.ui.AuxioToolbar
 import org.oxycblt.auxio.ui.ViewBindingFragment
@@ -39,6 +41,7 @@ abstract class SelectionFragment<VB : ViewBinding> :
     protected abstract val listModel: ListViewModel
     protected abstract val musicModel: MusicViewModel
     protected abstract val playbackModel: PlaybackViewModel
+    private val deleteModel: DeleteViewModel by activityViewModels()
 
     open fun getSelectionToolbar(binding: VB): AuxioToolbar? = null
 
@@ -68,6 +71,11 @@ abstract class SelectionFragment<VB : ViewBinding> :
             }
             R.id.action_selection_playlist_add -> {
                 musicModel.addToPlaylist(listModel.takeSelection())
+                true
+            }
+            R.id.action_selection_delete -> {
+                // Keep the selection until the deletion actually happens, so cancelling keeps it.
+                deleteModel.delete(listModel.peekSelection(), fromSelection = true)
                 true
             }
             else -> false
