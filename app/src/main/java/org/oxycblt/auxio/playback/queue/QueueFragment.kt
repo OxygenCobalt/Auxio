@@ -20,6 +20,7 @@ package org.oxycblt.auxio.playback.queue
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import androidx.core.view.doOnLayout
 import androidx.core.view.isInvisible
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -118,25 +119,15 @@ class QueueFragment : ViewBindingFragment<FragmentQueueBinding>(), EditClickList
         // If requested, scroll to a new item (occurs when the index moves)
         val scrollTo = queueModel.scrollTo.consume()
         if (scrollTo != null) {
-            val lmm = binding.queueRecycler.layoutManager as LinearLayoutManager
-            val start = lmm.findFirstCompletelyVisibleItemPosition()
-            val end = lmm.findLastCompletelyVisibleItemPosition()
+            val llm = binding.queueRecycler.layoutManager as LinearLayoutManager
+            val start = llm.findFirstCompletelyVisibleItemPosition()
+            val end = llm.findLastCompletelyVisibleItemPosition()
             val notInitialized =
                 start == RecyclerView.NO_POSITION || end == RecyclerView.NO_POSITION
-            // When we scroll, we want to scroll to the almost-top so the user can see
-            // future songs instead of past songs. The way we have to do this however is
-            // dependent on where we have to scroll to get to the currently playing song.
-            if (notInitialized || scrollTo < start) {
+            val parallelChange = instructions != null
+            if (notInitialized || parallelChange || scrollTo !in start..end) {
                 // We need to scroll upwards, or initialize the scroll, no need to offset
-                L.d("Not scrolling downwards, no offset needed")
-                binding.queueRecycler.scrollToPosition(scrollTo)
-            } else if (scrollTo > end) {
-                // We need to scroll downwards, we need to offset by a screen of songs.
-                // This does have some error due to how many completely visible items on-screen
-                // can vary. This is considered okay.
-                val offset = scrollTo + (end - start)
-                L.d("Scrolling downwards, offsetting by $offset")
-                binding.queueRecycler.scrollToPosition(min(queue.lastIndex, offset))
+                llm.scrollToPositionWithOffset(scrollTo, 0)
             }
         }
     }
