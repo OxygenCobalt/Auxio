@@ -354,4 +354,5 @@
     <string name="err_share_failed">Ovo nije moguće dijeliti</string>
     <string name="fmt_lib_total_size">Ukupna veličina: %s</string>
     <string name="set_saf_multithread">Višeprocesno istraživanje datoteka</string>
+    <string name="desc_drag_handle"></string>
 </resources>
