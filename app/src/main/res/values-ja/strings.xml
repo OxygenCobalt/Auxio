@@ -318,32 +318,4 @@
     <string name="lng_grant_storage_required">このオプションを利用するには、外部ストレージへのアクセス権限を許可してください。</string>
     <string name="lng_include_folders">選択したフォルダー以外に保存されている音楽は読み込まれません。</string>
     <string name="lng_exclude_folders">選択したフォルダー内の音楽は読み込まれません。</string>
-    <string name="set_include"></string>
-    <string name="lbl_no_folders"></string>
-    <string name="set_file_picker"></string>
-    <string name="desc_add_folder"></string>
-    <string name="set_system_database"></string>
-    <string name="set_excluded_locations"></string>
-    <string name="fmt_lib_total_size"></string>
-    <string name="set_folders_to_load"></string>
-    <string name="set_load_from"></string>
-    <string name="set_folders_to_ignore"></string>
-    <string name="set_saf_multithread"></string>
-    <string name="set_excluded_locations_desc"></string>
-    <string name="set_fs_cache_desc"></string>
-    <string name="set_filter_mode"></string>
-    <string name="set_task_exit_desc"></string>
-    <string name="err_share_too_large"></string>
-    <string name="err_share_failed"></string>
-    <string name="set_task_exit"></string>
-    <string name="set_grant_storage_anyway"></string>
-    <string name="set_filtered_folders"></string>
-    <string name="set_fs_cache"></string>
-    <string name="set_saf_multithread_desc"></string>
-    <string name="set_exclude"></string>
-    <plurals name="fmt_seconds">
-        </plurals>
-    <string name="set_extra_settings"></string>
-    <string name="desc_drag_handle"></string>
-    <string name="set_grant_storage"></string>
 </resources>

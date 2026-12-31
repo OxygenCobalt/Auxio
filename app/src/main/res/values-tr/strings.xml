@@ -356,5 +356,4 @@
     <string name="err_share_failed">Bu paylaşılamıyor</string>
     <string name="set_task_exit">Kapatıldığında her zaman çık</string>
     <string name="fmt_lib_total_size">Toplam boyut: %s</string>
-    <string name="desc_drag_handle"></string>
 </resources>
