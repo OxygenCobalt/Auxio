@@ -137,7 +137,7 @@
     <string name="set_theme_night">E errët</string>
     <string name="set_accent">Skema e ngjyrave</string>
     <string name="set_black_mode">Tema e zezë</string>
-    <string name="set_black_mode_desc">Përdorni një temë të errët në të zezë</string>
+    <string name="set_black_mode_desc">Përdor një temë të errët me ngjyrë të zezë</string>
     <string name="set_bar_action">Veprim i personalizuar i shiritit të riprodhimit</string>
     <string name="set_action_mode_next">Kalo te tjetra</string>
     <string name="set_action_mode_repeat">Mënyra e përsëritjes</string>
@@ -339,4 +339,15 @@
     <string name="set_excluded_locations_desc">Menaxho dosjet për t\'i përjashtuar nga ngarkimi i muzikës</string>
     <string name="lbl_no_folders">Pa dosje</string>
     <string name="desc_add_folder">Shto dosje</string>
+    <string name="set_task_exit">Dal gjithmonë kur është i mbyllur</string>
+    <string name="set_task_exit_desc">Ndalo riprodhimin kur hiqet nga \'Së fundmi\', edhe nëse po luhet.</string>
+    <string name="set_saf_multithread">Eksplorimi i skedarëve me shumë fije</string>
+    <string name="set_saf_multithread_desc">Mund të jetë më i shpejtë, por mund të mos funksionojë aq mirë me disa pajisje ose me dosjet e aplikacioneve të palëve të treta.</string>
+    <string name="err_share_too_large">Kjo është shumë e madhe për t\'u ndarë</string>
+    <string name="err_share_failed">Nuk mund ta ndaj këtë</string>
+    <string name="fmt_lib_total_size">Madhësia totale: %s</string>
+    <plurals name="fmt_seconds">
+        <item quantity="one">%d sekondë</item>
+        <item quantity="other">%d sekonda</item>
+    </plurals>
 </resources>
