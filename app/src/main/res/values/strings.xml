@@ -292,6 +292,8 @@
     <string name="set_cover_mode_balanced">Balanced</string>
     <string name="set_cover_mode_high_quality">High quality</string>
     <string name="set_cover_mode_as_is">As is</string>
+    <string name="set_prefer_fs_covers">Prefer filesystem album covers</string>
+    <string name="set_prefer_fs_covers_desc">Prefer album covers from the filesystem (ex. cover.jpg, folder.jpg) over tagged album covers</string>
     <string name="set_square_covers">Force square album covers</string>
     <string name="set_square_covers_desc">Crop all album covers to a 1:1 aspect ratio</string>
 

@@ -39,6 +39,12 @@
 
         <SwitchPreferenceCompat
             app:defaultValue="false"
+            app:key="@string/set_key_prefer_fs_covers"
+            app:summary="@string/set_prefer_fs_covers_desc"
+            app:title="@string/set_prefer_fs_covers" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
             app:key="@string/set_key_square_covers"
             app:summary="@string/set_square_covers_desc"
             app:title="@string/set_square_covers" />

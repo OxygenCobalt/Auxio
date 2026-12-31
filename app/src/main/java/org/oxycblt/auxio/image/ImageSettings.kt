@@ -34,6 +34,8 @@ import timber.log.Timber as L
 interface ImageSettings : Settings<ImageSettings.Listener> {
     /** The strategy to use when loading album covers. */
     val coverMode: CoverMode
+    /** Whether to prioritize filesystem-based cover art or not */
+    val prioritizeFilesystem: Boolean
     /** Whether to force all album covers to have a 1:1 aspect ratio. */
     val forceSquareCovers: Boolean
 
@@ -50,6 +52,9 @@ class ImageSettingsImpl @Inject constructor(@ApplicationContext context: Context
             CoverMode.fromIntCode(
                 sharedPreferences.getInt(getString(R.string.set_key_cover_mode), Int.MIN_VALUE),
             ) ?: CoverMode.BALANCED
+
+    override val prioritizeFilesystem: Boolean
+        get() = sharedPreferences.getBoolean(getString(R.string.set_key_prefer_fs_covers), false)
 
     override val forceSquareCovers: Boolean
         get() = sharedPreferences.getBoolean(getString(R.string.set_key_square_covers), false)

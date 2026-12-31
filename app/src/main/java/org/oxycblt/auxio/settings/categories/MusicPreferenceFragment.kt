@@ -57,6 +57,14 @@ class MusicPreferenceFragment : BasePreferenceFragment(R.xml.preferences_music) 
                 true
             }
         }
+        if (preference.key == getString(R.string.set_key_prefer_fs_covers)) {
+            L.d("Configuring fs preference setting")
+            preference.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, _ ->
+                L.d("Cover fs preference changed, rescanning music")
+                musicModel.rescan()
+                true
+            }
+        }
         if (preference.key == getString(R.string.set_key_square_covers)) {
             L.d("Configuring square cover setting")
             preference.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, _ ->

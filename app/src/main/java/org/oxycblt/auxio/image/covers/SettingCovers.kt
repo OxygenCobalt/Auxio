@@ -69,7 +69,11 @@ class SettingCoversImpl @Inject constructor(private val imageSettings: ImageSett
                 revisionedTranscoding,
             )
         val fsCovers = MutableFSCovers(context)
-        return MutableChainedCovers(storedCovers, fsCovers)
+        return if (imageSettings.prioritizeFilesystem) {
+            MutableChainedCovers(fsCovers, storedCovers)
+        } else {
+            MutableChainedCovers(storedCovers, fsCovers)
+        }
     }
 }
 
