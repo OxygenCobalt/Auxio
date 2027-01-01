@@ -382,6 +382,10 @@
     <style name="ThemeOverlay.Auxio.UncheckableIconButton" parent="">
         <item name="colorContainer">@android:color/transparent</item>
         <item name="colorOnContainer">?attr/colorOnSurfaceVariant</item>
+        <item name="colorContainerChecked">@android:color/transparent</item>
+        <item name="colorOnContainerChecked">?attr/colorOnSurfaceVariant</item>
+        <item name="colorContainerUnchecked">@android:color/transparent</item>
+        <item name="colorOnContainerUnchecked">?attr/colorOnSurfaceVariant</item>
     </style>
 
     <style name="Widget.Auxio.Button.Icon.Small" parent="Widget.Auxio.Button.Icon.Base">
