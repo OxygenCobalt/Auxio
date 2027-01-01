@@ -90,6 +90,12 @@ class DBCache private constructor(private val readDao: CacheReadDao) : Cache {
         return CacheResult.Hit(song)
     }
 
+    suspend fun cleanup() {
+        mappingLock.withLock {
+            mapping = null
+        }
+    }
+
     companion object {
         /**
          * Create a new instance of [DBCache] from the given [context].
@@ -130,6 +136,7 @@ private constructor(private val inner: DBCache, private val writeDao: CacheWrite
 
     override suspend fun cleanup(excluding: List<CachedFile>) {
         writeDao.deleteExcludingUris(excluding.mapTo(mutableSetOf()) { it.file.uri.toString() })
+        inner.cleanup()
     }
 
     companion object {
