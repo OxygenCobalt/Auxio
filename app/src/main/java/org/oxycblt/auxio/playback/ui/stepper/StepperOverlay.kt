@@ -88,7 +88,7 @@ class StepperOverlay(context: Context, attrs: AttributeSet?) :
                 MaterialShapeDrawable().apply {
                     shapeAppearanceModel =
                         if (uiSettings.roundMode) {
-                            ShapeAppearanceModel.builder(context, shapeAppearanceRes, -1).build()
+                            ShapeAppearanceModel.builder(context, shapeAppearanceRes, 0).build()
                         } else {
                             ShapeAppearanceModel.builder().build()
                         }

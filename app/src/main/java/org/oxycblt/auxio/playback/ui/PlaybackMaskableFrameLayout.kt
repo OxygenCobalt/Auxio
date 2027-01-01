@@ -30,7 +30,7 @@ import org.oxycblt.auxio.ui.UISettings
 @AndroidEntryPoint
 class PlaybackMaskableFrameLayout
 @JvmOverloads
-constructor(context: Context, attrs: AttributeSet? = null, defStyleRes: Int = -1) :
+constructor(context: Context, attrs: AttributeSet? = null, defStyleRes: Int = 0) :
     MaskableFrameLayout(context, attrs, defStyleRes) {
     @Inject lateinit var uiSettings: UISettings
 
