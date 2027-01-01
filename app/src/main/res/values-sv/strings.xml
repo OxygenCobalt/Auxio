@@ -351,4 +351,6 @@
     <string name="err_share_too_large">Det här är för stort för att delas</string>
     <string name="err_share_failed">Det går inte att dela detta</string>
     <string name="desc_drag_handle">Draghandtag</string>
+    <string name="set_prefer_fs_covers">Föredra albumomslag från filsystemet</string>
+    <string name="set_prefer_fs_covers_desc">Föredra albumomslag från filsystemet (t.ex. cover.jpg, folder.jpg) framför taggade albumomslag</string>
 </resources>
