@@ -347,4 +347,6 @@
     <string name="err_share_too_large">分享內容過大</string>
     <string name="err_share_failed">無法分享這些內容</string>
     <string name="desc_drag_handle">拖曳控制</string>
+    <string name="set_prefer_fs_covers">使用檔案系統專輯封面</string>
+    <string name="set_prefer_fs_covers_desc">使用檔案系統專輯封面優先於內嵌式（如 cover.jpg、folder.jpg）</string>
 </resources>
