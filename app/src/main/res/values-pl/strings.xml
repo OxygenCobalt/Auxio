@@ -359,4 +359,6 @@
     <string name="err_share_too_large">Ten plik jest zbyt duży, aby go udostępnić</string>
     <string name="err_share_failed">Nie można tego udostępnić</string>
     <string name="desc_drag_handle">Uchwyt do przeciągania</string>
+    <string name="set_prefer_fs_covers">Preferuj okładki albumów z systemu plików</string>
+    <string name="set_prefer_fs_covers_desc">Preferowanie okładek albumów z systemu plików (np. okładka.jpg, katalog.jpg) zamiast okładek oznaczonych tagami</string>
 </resources>
