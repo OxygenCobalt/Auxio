@@ -347,4 +347,6 @@
     <string name="err_share_too_large">过大无法分享</string>
     <string name="err_share_failed">无法分享这个</string>
     <string name="desc_drag_handle">拖动处理</string>
+    <string name="set_prefer_fs_covers">首选文件系统专辑封面</string>
+    <string name="set_prefer_fs_covers_desc">来自文件系统的专辑封面（如 cover.jpg、folder.jpg）优先级高于带标签的专辑封面</string>
 </resources>
