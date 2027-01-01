@@ -351,4 +351,6 @@
     <string name="err_share_too_large">Това е твърде голямо за споделяне</string>
     <string name="err_share_failed">Не може да се сподели това</string>
     <string name="desc_drag_handle">Дръжка за преместване</string>
+    <string name="set_prefer_fs_covers">Предпочитай обложки от файловата система</string>
+    <string name="set_prefer_fs_covers_desc">Предпочитай обложките на албумите от файловата система (напр. cover.jpg, folder.jpg) пред обложките, вградени в музикалните файлове</string>
 </resources>
